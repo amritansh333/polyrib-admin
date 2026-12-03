@@ -3,8 +3,10 @@ import clsx from 'clsx';
 
 type ToastTone = 'success' | 'error' | 'info';
 type Toast = { id: string; message: string; tone: ToastTone };
-const ToastContext = createContext({ push: (_m: string, _tone?: ToastTone) => {} } as {
+const ToastContext = createContext({ push: (_m: string, _tone?: ToastTone) => {}, success: (_m: string) => {}, danger: (_m: string) => {} } as {
   push: (message: string, tone?: ToastTone) => void;
+  success: (message: string) => void;
+  danger: (message: string) => void;
 });
 
 export const useToast = () => useContext(ToastContext);
@@ -20,7 +22,13 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   return (
-    <ToastContext.Provider value={{ push }}>
+    <ToastContext.Provider
+      value={{
+        push,
+        success: (message) => push(message, "success"),
+        danger: (message) => push(message, "error"),
+      }}
+    >
       {children}
       <div aria-live="polite" className="fixed bottom-6 right-6 z-[60] flex flex-col gap-2">
         {toasts.map((t) => (

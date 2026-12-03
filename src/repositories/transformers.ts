@@ -27,11 +27,11 @@ export function toDataEntity(dto: BackendEntityDto): DataEntity {
   // Prefer explicit firstName/lastName for Lead DTOs, then fullName/name/title for other DTOs (Enquiries etc.)
   const nameValue =
     dto.name ??
+    dto.title ??
     (dto.firstName || dto.lastName
       ? `${dto.firstName ?? ''} ${dto.lastName ?? ''}`.trim()
       : undefined) ??
     dto.fullName ??
-    dto.title ??
     '';
 
   const categoryId = toReferenceId(dto.category);

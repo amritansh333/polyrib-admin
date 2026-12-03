@@ -23,6 +23,9 @@ import MaterialFormPage from '../pages/MaterialFormPage';
 import BlogListPage from '../pages/BlogListPage';
 import BlogDetailPage from '../pages/BlogDetailPage';
 import BlogFormPage from '../pages/BlogFormPage';
+import NewsEventListPage from '../pages/NewsEventListPage';
+import NewsEventFormPage from '../pages/NewsEventFormPage';
+import NewsEventDetailPage from '../pages/NewsEventDetailPage';
 import IndustryListPage from '../pages/IndustryListPage';
 import IndustryDetailPage from '../pages/IndustryDetailPage';
 import IndustryFormPage from '../pages/IndustryFormPage';
@@ -44,6 +47,8 @@ import ProductFormPage from '../pages/ProductFormPage';
 import SubcategoryListPage from '../pages/SubcategoryListPage';
 import SubcategoryDetailPage from '../pages/SubcategoryDetailPage';
 import SubcategoryFormPage from '../pages/SubcategoryFormPage';
+import ManufacturingCapabilitiesListPage from '../pages/ManufacturingCapabilitiesListPage';
+import ManufacturingCapabilityFormPage from '../pages/ManufacturingCapabilityFormPage';
 import { resources } from '../services/mockData';
 import type { ResourceConfig } from '../types/admin';
 
@@ -57,6 +62,9 @@ export default function AppRouter() {
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
       <Route path="/dashboard" element={withAdmin(<HomePage />)} />
+      <Route path="/manufacturing-capabilities" element={withAdmin(<ManufacturingCapabilitiesListPage />)} />
+      <Route path="/manufacturing-capabilities/new" element={withAdmin(<ManufacturingCapabilityFormPage mode="create" />)} />
+      <Route path="/manufacturing-capabilities/:id/edit" element={withAdmin(<ManufacturingCapabilityFormPage mode="edit" />)} />
       <Route path="/catalogrequests" element={withAdmin(<CatalogRequestListPage />)} />
       <Route
         key="/catalogrequests/new"
@@ -104,6 +112,7 @@ function resourceRoutes(config: ResourceConfig) {
       />,
     ];
   }
+
 
   if (config.key === 'industries') {
     return [

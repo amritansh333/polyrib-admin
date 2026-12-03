@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Building2,
+  Factory,
   FileDown,
   FileText,
   FolderTree,
@@ -43,6 +44,7 @@ export const sidebarSections: SidebarSection[] = [
       { label: 'Subcategories', to: '/subcategories', icon: FolderTree },
       { label: 'Materials', to: '/materials', icon: Layers },
       { label: 'Industries', to: '/industries', icon: Building2 },
+      { label: 'Manufacturing Capabilities', to: '/manufacturing-capabilities', icon: Factory },
       { label: 'Media Library', to: '/media-library', icon: Image },
     ],
   },

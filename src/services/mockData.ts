@@ -191,6 +191,23 @@ export const resources: ResourceConfig[] = [
     ],
   },
   {
+    key: 'news-events',
+    title: 'News & Events',
+    eyebrow: 'Website Content',
+    description: 'Manage site news, event listings, tags, media and publication settings.',
+    basePath: '/news-events',
+    createPath: '/news-events/new',
+    newLabel: 'New Item',
+    searchPlaceholder: 'Search news, events, tags...',
+    icon: ScrollText,
+    filters: [
+      { label: 'All', value: 'all' },
+      { label: 'Published', value: 'published' },
+      { label: 'Draft', value: 'draft' },
+      { label: 'Archived', value: 'archived' },
+    ],
+  },
+  {
     key: 'blog',
     title: 'Blog & Gallery',
     eyebrow: 'Website Content',
