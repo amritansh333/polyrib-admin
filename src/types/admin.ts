@@ -87,8 +87,33 @@ export type DataEntity = {
   productSlug?: string;
   currentRoute?: string;
   downloadCount?: number;
+  viewCount?: number;
   lastDownloadedAt?: string;
-  downloadHistory?: any[];
+  lastViewedAt?: string;
+  downloadHistory?: Array<{
+    eventId?: string;
+    productId?: string;
+    productSlug?: string;
+    productName?: string;
+    downloadedAt?: string;
+    sessionId?: string;
+    status?: string;
+  }>;
+  viewHistory?: Array<{
+    eventId?: string;
+    productId?: string;
+    productSlug?: string;
+    productName?: string;
+    viewedAt?: string;
+    sessionId?: string;
+  }>;
+  brochureDownloads?: Array<{
+    productId?: string;
+    productSlug?: string;
+    productName?: string;
+    downloadCount?: number;
+    downloadedAt?: string;
+  }>;
 
   product?: string;
 

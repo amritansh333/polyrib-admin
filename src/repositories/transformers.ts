@@ -91,8 +91,24 @@ export function toDataEntity(dto: BackendEntityDto): DataEntity {
     entity.mobileNumber = dto.mobileNumber;
   }
   if (dto.productName !== undefined) entity.product = dto.productName;
-  if (dto.downloadHistory !== undefined) entity.downloadHistory = dto.downloadHistory;
+  if (dto.viewCount !== undefined) entity.viewCount = dto.viewCount;
+  if (dto.downloadCount !== undefined) entity.downloadCount = dto.downloadCount;
+  if (dto.viewHistory !== undefined) {
+    entity.viewHistory = dto.viewHistory.map((event) => ({
+      ...event,
+      viewedAt: normalizeDate(event.viewedAt),
+    }));
+  }
+  if (dto.downloadHistory !== undefined) {
+    entity.downloadHistory = dto.downloadHistory.map((event) => ({
+      ...event,
+      downloadedAt: normalizeDate(event.downloadedAt),
+    }));
+  }
+  if (dto.brochureDownloads !== undefined) entity.brochureDownloads = dto.brochureDownloads;
+  if (dto.lastDownloadedAt !== undefined) entity.lastDownloadedAt = normalizeDate(dto.lastDownloadedAt);
   if (dto.lastDownloadAt !== undefined) entity.lastDownloadAt = normalizeDate(dto.lastDownloadAt);
+  if (dto.lastViewedAt !== undefined) entity.lastViewedAt = normalizeDate(dto.lastViewedAt);
   if (dto.verifiedAt !== undefined) entity.verifiedAt = normalizeDate(dto.verifiedAt);
 
   // Preserve enquiry-specific fields if present (backwards compatibility)

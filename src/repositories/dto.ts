@@ -68,11 +68,37 @@ export type BackendEntityDto = {
   lastName?: string;
   fullName?: string;
   downloadCount?: number;
+  viewCount?: number;
   companyName?: string;
   mobileNumber?: string;
   productName?: string;
-  downloadHistory?: string[];
+  downloadHistory?: Array<{
+    eventId?: string;
+    productId?: string;
+    productSlug?: string;
+    productName?: string;
+    downloadedAt?: string;
+    sessionId?: string;
+    status?: string;
+  }>;
+  viewHistory?: Array<{
+    eventId?: string;
+    productId?: string;
+    productSlug?: string;
+    productName?: string;
+    viewedAt?: string;
+    sessionId?: string;
+  }>;
+  brochureDownloads?: Array<{
+    productId?: string;
+    productSlug?: string;
+    productName?: string;
+    downloadCount?: number;
+    downloadedAt?: string;
+  }>;
   lastDownloadAt?: string;
+  lastDownloadedAt?: string;
+  lastViewedAt?: string;
   verifiedAt?: string;
   requirement?: string;
   product?: string;

@@ -28,6 +28,14 @@ function getLeadDownloadCount(row: DataEntity) {
   return typeof row.downloadCount === 'number' ? String(row.downloadCount) : '0';
 }
 
+function getLeadViewCount(row: DataEntity) {
+  return typeof row.viewCount === 'number'
+    ? String(row.viewCount)
+    : Array.isArray(row.viewHistory)
+      ? String(row.viewHistory.length)
+      : '0';
+}
+
 function formatLeadDate(value?: string) {
   if (!value) return '-';
   const date = new Date(value);
@@ -137,6 +145,47 @@ export default function LeadListPage() {
       render: (row) => {
         const value = getLeadDownloadCount(row);
         return <span className="font-medium text-charcoal">{value}</span>;
+      },
+    },
+    {
+      key: 'viewCount',
+      header: 'View Count',
+      sortable: true,
+      className: 'w-[100px] whitespace-nowrap',
+      render: (row) => <span className="font-medium text-charcoal">{getLeadViewCount(row)}</span>,
+    },
+    {
+      key: 'lastViewedAt',
+      header: 'Last Viewed',
+      sortable: true,
+      className: 'min-w-[140px] whitespace-nowrap',
+      render: (row) => <span className="text-charcoal">{formatLeadDate(row.lastViewedAt)}</span>,
+    },
+    {
+      key: 'lastDownloadedAt',
+      header: 'Last Downloaded',
+      sortable: true,
+      className: 'min-w-[140px] whitespace-nowrap',
+      render: (row) => <span className="text-charcoal">{formatLeadDate(row.lastDownloadedAt)}</span>,
+    },
+    {
+      key: 'brochureDownloads',
+      header: 'Brochures',
+      sortable: false,
+      className: 'min-w-[220px] max-w-[300px] whitespace-nowrap',
+      render: (row) => {
+        if (!Array.isArray(row.brochureDownloads) || row.brochureDownloads.length === 0) {
+          return <span className="text-charcoal-light">-</span>;
+        }
+        return (
+          <div className="max-w-[300px] truncate" title={row.brochureDownloads.map((item) =>
+            `${item.productName || item.productSlug || 'Unknown'} (${item.downloadCount ?? 1})`
+          ).join(', ')}>
+            {row.brochureDownloads.map((item) =>
+              `${item.productName || item.productSlug || 'Unknown'} (${item.downloadCount ?? 1})`
+            ).join(', ')}
+          </div>
+        );
       },
     },
     {

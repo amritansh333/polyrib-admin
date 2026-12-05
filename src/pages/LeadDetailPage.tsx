@@ -10,6 +10,7 @@ import type { DataEntity } from '../types/admin';
 
 const KNOWN_LEAD_FIELDS = new Set([
   'id',
+  'submissionId',
   'name',
   'companyName',
   'firstName',
@@ -21,10 +22,15 @@ const KNOWN_LEAD_FIELDS = new Set([
   'productName',
   'productSlug',
   'downloadCount',
+  'viewCount',
   'currentRoute',
   'status',
   'verifiedAt',
   'lastDownloadedAt',
+  'lastViewedAt',
+  'downloadHistory',
+  'viewHistory',
+  'brochureDownloads',
   'createdAt',
   'updatedAt',
   '__v',
@@ -104,11 +110,94 @@ export default function LeadDetailPage() {
               <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-3">
                 <DetailRow label="Status" value={renderValue(item.status ?? '')} />
                 <DetailRow label="Verified At" value={renderValue(item.verifiedAt ?? '')} />
+                <DetailRow label="Last Viewed At" value={renderValue(item.lastViewedAt ?? '')} />
                 <DetailRow
                   label="Last Downloaded At"
                   value={renderValue(item.lastDownloadedAt ?? '')}
                 />
               </dl>
+            </DashboardCard>
+
+            <DashboardCard title="Brochure Activity Summary" className="xl:col-span-3">
+              <div className="grid gap-3 sm:grid-cols-5">
+                {[
+                  ['Total Views', item.viewCount ?? (item.viewHistory?.length ?? 0)],
+                  ['Total Downloads', item.downloadCount ?? (item.downloadHistory ?? []).filter((event) =>
+                    event.status === 'completed' || event.status === undefined || event.status === null || event.status === ''
+                  ).length],
+                  ['Unique Products Viewed', new Set((item.viewHistory ?? []).map((event) => event.productSlug).filter(Boolean)).size],
+                  ['Unique Products Downloaded', new Set((item.downloadHistory ?? []).filter((event) =>
+                    event.status === 'completed' || event.status === undefined || event.status === null || event.status === ''
+                  ).map((event) => event.productSlug).filter(Boolean)).size],
+                  ['Authorization Sessions', new Set([...(item.viewHistory ?? []).map((event) => event.sessionId), ...(item.downloadHistory ?? []).map((event) => event.sessionId)].filter(Boolean)).size],
+                ].map(([label, value]) => (
+                  <div key={String(label)} className="rounded-md border border-divider px-3 py-4">
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+                    <p className="mt-1 text-2xl font-semibold text-charcoal">{String(value)}</p>
+                  </div>
+                ))}
+              </div>
+            </DashboardCard>
+
+            <DashboardCard title="Product View History" className="xl:col-span-3">
+              {Array.isArray(item.viewHistory) && item.viewHistory.length > 0 ? (
+                <div className="divide-y divide-divider">
+                  {item.viewHistory.map((event, index) => (
+                    <div
+                      key={`${event.eventId ?? event.productSlug ?? event.productName ?? 'brochure'}-${event.viewedAt ?? index}`}
+                      className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_160px_180px]"
+                    >
+                      <div>
+                        <span className="font-semibold text-charcoal">
+                          {event.productName || event.productSlug || 'Unknown brochure'}
+                        </span>
+                        {event.productSlug && (
+                          <span className="ml-2 text-xs text-muted-foreground">{event.productSlug}</span>
+                        )}
+                      </div>
+                      <span className="text-charcoal-light">{renderValue(event.viewedAt)}</span>
+                      <span className="text-xs text-muted-foreground">Session: {renderValue(event.sessionId)}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">No brochure views recorded.</p>
+              )}
+            </DashboardCard>
+
+            <DashboardCard title="Brochure Download History" className="xl:col-span-3">
+              {Array.isArray(item.downloadHistory) && item.downloadHistory.length > 0 ? (
+                <div className="divide-y divide-divider">
+                  {item.downloadHistory.map((event, index) => (
+                    <div
+                      key={`${event.eventId ?? event.productSlug ?? event.productName ?? 'brochure'}-${event.downloadedAt ?? index}`}
+                      className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_160px_180px_100px]"
+                    >
+                      <div>
+                        <span className="font-semibold text-charcoal">
+                          {event.productName || event.productSlug || 'Unknown brochure'}
+                        </span>
+                        {event.productSlug && (
+                          <span className="ml-2 text-xs text-muted-foreground">
+                            {event.productSlug}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-charcoal-light">
+                        {renderValue(event.downloadedAt)}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        Session: {renderValue(event.sessionId)}
+                      </span>
+                      <span className="text-xs capitalize text-muted-foreground">
+                        {renderValue(event.status ?? 'completed')}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">No brochure downloads recorded.</p>
+              )}
             </DashboardCard>
 
             <DashboardCard title="Record" className="xl:col-span-3">

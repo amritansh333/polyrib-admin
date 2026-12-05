@@ -6,6 +6,7 @@ import {
   ClipboardList,
   Database,
   Download,
+  Eye,
   FileDown,
   FileText,
   HardDrive,
@@ -94,15 +95,43 @@ export default function HomePage() {
     };
 
     const insertIndex = baseKpis.findIndex((item) => item.to === '/drawing-requests');
+    const analyticsCards = [
+      {
+        label: 'Brochure Views',
+        value: String(counts['brochure-views'] ?? 0),
+        detail: 'Successful brochure views',
+        icon: <Eye className="h-5 w-5" />,
+        to: '/leads',
+        tone: 'green' as const,
+      },
+      {
+        label: 'Brochure Downloads',
+        value: String(counts['brochure-downloads'] ?? 0),
+        detail: 'Successful attachment responses',
+        icon: <FileDown className="h-5 w-5" />,
+        to: '/leads',
+        tone: 'green' as const,
+      },
+      {
+        label: 'Verified Leads',
+        value: String(counts['verified-leads'] ?? 0),
+        detail: 'OTP verified customers',
+        icon: <CheckCircle2 className="h-5 w-5" />,
+        to: '/leads',
+        tone: 'green' as const,
+      },
+    ];
+
     if (insertIndex >= 0) {
       return [
         ...baseKpis.slice(0, insertIndex + 1),
         catalogRequestsCard,
+        ...analyticsCards,
         ...baseKpis.slice(insertIndex + 1),
       ];
     }
 
-    return [...baseKpis, catalogRequestsCard];
+    return [...baseKpis, catalogRequestsCard, ...analyticsCards];
   }, [counts]);
 
   const combinedRows = [...products, ...leads, ...downloads, ...materials];
