@@ -13,6 +13,7 @@ import { useToast } from '../providers/ToastProvider';
 import { uploadService } from '../services/uploadService';
 import { resources } from '../services/mockData';
 import type { DataEntity } from '../types/admin';
+import ProductBrochureManager from '../components/products/brochure/ProductBrochureManager';
 
 const EXPERIENCE_OPTIONS = [
   { label: 'Semi Finished', value: 'semi_finished' },
@@ -788,6 +789,17 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
             </div>
           </form>
         </DashboardCard>
+        {mode === 'edit' && id && (
+          <div className="mt-6">
+            <DashboardCard title="Product Brochure" description="Secure PDF brochure management">
+              <ProductBrochureManager
+                productId={id}
+                productName={values.name || item?.name || 'Product'}
+                productSlug={values.slug || item?.slug || ''}
+              />
+            </DashboardCard>
+          </div>
+        )}
       </PageContainer>
     </>
   );
