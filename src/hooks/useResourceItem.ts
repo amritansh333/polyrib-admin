@@ -7,6 +7,7 @@ export default function useResourceItem(resourceKey: string, id?: string) {
   const [item, setItem] = React.useState<DataEntity | null>(null);
   const [loading, setLoading] = React.useState(Boolean(id));
   const [error, setError] = React.useState<string | null>(null);
+  const [refreshVersion, setRefreshVersion] = React.useState(0);
 
   React.useEffect(() => {
     let active = true;
@@ -33,7 +34,11 @@ export default function useResourceItem(resourceKey: string, id?: string) {
     return () => {
       active = false;
     };
-  }, [id, repository, resourceKey]);
+  }, [id, repository, resourceKey, refreshVersion]);
+
+  const refresh = React.useCallback(() => {
+    setRefreshVersion((current) => current + 1);
+  }, []);
 
   const save = React.useCallback(
     async (entity: DataEntity) => {
@@ -46,5 +51,5 @@ export default function useResourceItem(resourceKey: string, id?: string) {
     [repository, resourceKey]
   );
 
-  return { item, loading, error, save };
+  return { item, loading, error, save, refresh };
 }

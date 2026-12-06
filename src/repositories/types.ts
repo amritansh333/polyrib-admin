@@ -5,6 +5,7 @@ export type RepositoryDataSource = 'mock' | 'api';
 export type ResourceListParams = {
   query?: string;
   status?: string;
+  activity?: string;
   page?: number;
   pageSize?: number;
   sortKey?: keyof DataEntity;

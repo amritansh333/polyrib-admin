@@ -67,6 +67,7 @@ export type BackendEntityDto = {
   firstName?: string;
   lastName?: string;
   fullName?: string;
+  submissionId?: string;
   downloadCount?: number;
   viewCount?: number;
   companyName?: string;

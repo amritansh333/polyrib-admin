@@ -106,7 +106,8 @@ export function toDataEntity(dto: BackendEntityDto): DataEntity {
     }));
   }
   if (dto.brochureDownloads !== undefined) entity.brochureDownloads = dto.brochureDownloads;
-  if (dto.lastDownloadedAt !== undefined) entity.lastDownloadedAt = normalizeDate(dto.lastDownloadedAt);
+  if (dto.lastDownloadedAt !== undefined)
+    entity.lastDownloadedAt = normalizeDate(dto.lastDownloadedAt);
   if (dto.lastDownloadAt !== undefined) entity.lastDownloadAt = normalizeDate(dto.lastDownloadAt);
   if (dto.lastViewedAt !== undefined) entity.lastViewedAt = normalizeDate(dto.lastViewedAt);
   if (dto.verifiedAt !== undefined) entity.verifiedAt = normalizeDate(dto.verifiedAt);
@@ -264,7 +265,10 @@ function toReferenceList(values: Array<string | BackendReferenceDto> | undefined
   });
 }
 
-function normalizeStatus(status: BackendEntityDto['status'], isVisible?: boolean): EntityStatus {
+function normalizeStatus(
+  status: BackendEntityDto['status'],
+  isVisible?: boolean
+): EntityStatus | string {
   if (
     status === 'Published' ||
     status === 'Draft' ||
@@ -280,6 +284,7 @@ function normalizeStatus(status: BackendEntityDto['status'], isVisible?: boolean
   ) {
     return status;
   }
+  if (typeof status === 'string' && status.trim()) return status;
   return isVisible === false ? 'Draft' : fallbackStatus;
 }
 

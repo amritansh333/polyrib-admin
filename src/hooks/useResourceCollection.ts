@@ -8,6 +8,7 @@ export default function useResourceCollection(resourceKey: string) {
   const repository = useRepository();
   const [query, setQuery] = React.useState('');
   const [status, setStatus] = React.useState('all');
+  const [activity, setActivity] = React.useState('all');
   const [rows, setRows] = React.useState<DataEntity[]>([]);
   const [page, setPage] = React.useState(1);
   const [pageSize] = React.useState(8);
@@ -22,7 +23,7 @@ export default function useResourceCollection(resourceKey: string) {
 
   React.useEffect(() => {
     setPage(1);
-  }, [debouncedQuery, status]);
+  }, [debouncedQuery, status, activity]);
 
   const refresh = React.useCallback(async () => {
     setLoading(true);
@@ -31,6 +32,7 @@ export default function useResourceCollection(resourceKey: string) {
       const data = await repository.list(resourceKey, {
         query: debouncedQuery,
         status,
+        activity,
         page,
         pageSize,
         sortKey,
@@ -53,7 +55,17 @@ export default function useResourceCollection(resourceKey: string) {
     } finally {
       setLoading(false);
     }
-  }, [debouncedQuery, page, pageSize, repository, resourceKey, sortDirection, sortKey, status]);
+  }, [
+    debouncedQuery,
+    page,
+    pageSize,
+    repository,
+    resourceKey,
+    sortDirection,
+    sortKey,
+    status,
+    activity,
+  ]);
 
   React.useEffect(() => {
     void refresh();
@@ -126,6 +138,8 @@ export default function useResourceCollection(resourceKey: string) {
     setQuery,
     status,
     setStatus,
+    activity,
+    setActivity,
     setPage,
     setSort,
     refresh,

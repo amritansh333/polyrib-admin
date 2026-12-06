@@ -25,10 +25,10 @@ const connectedResources = new Set([
   'subcategories',
   'system-logs',
   'blog',
- 'news-events',
- 'drawing-requests',
- 'industries',
- 'catalogrequests',
+  'news-events',
+  'drawing-requests',
+  'industries',
+  'catalogrequests',
 ]);
 
 const bulkDeleteResources = new Set([
@@ -55,9 +55,9 @@ export const apiRepository: ResourceRepository = {
       case 'roles':
       case 'system-logs':
       case 'blog':
-            case 'news-events':
-            case 'industries':
-              return listAdminResource(resourceKey, params);
+      case 'news-events':
+      case 'industries':
+        return listAdminResource(resourceKey, params);
       default:
         try {
           return listAdminResource(resourceKey, params);
@@ -84,13 +84,13 @@ export const apiRepository: ResourceRepository = {
       case 'roles':
       case 'system-logs':
       case 'blog':
-            case 'news-events':
-            case 'industries':
-            case 'catalogrequests':
-            case 'enquiries':
-            case 'leads':
-            case 'drawing-requests':
-              return adminGetResource(resourceKey, id);
+      case 'news-events':
+      case 'industries':
+      case 'catalogrequests':
+      case 'enquiries':
+      case 'leads':
+      case 'drawing-requests':
+        return adminGetResource(resourceKey, id);
       case 'subcategories':
         return adminGetResourceRaw(resourceKey, id);
       default:
@@ -108,9 +108,9 @@ export const apiRepository: ResourceRepository = {
       case 'content':
       case 'roles':
       case 'blog':
-            case 'news-events':
-            case 'industries':
-              return adminCreateResource(resourceKey, entity);
+      case 'news-events':
+      case 'industries':
+        return adminCreateResource(resourceKey, entity);
       default:
         throw new MissingBackendApiError('create', resourceKey);
     }
@@ -126,9 +126,9 @@ export const apiRepository: ResourceRepository = {
       case 'content':
       case 'roles':
       case 'blog':
-            case 'news-events':
-            case 'industries':
-              return adminUpdateResource(resourceKey, id, entity);
+      case 'news-events':
+      case 'industries':
+        return adminUpdateResource(resourceKey, id, entity);
       default:
         throw new MissingBackendApiError('update', resourceKey);
     }
@@ -154,10 +154,10 @@ export const apiRepository: ResourceRepository = {
       case 'content':
       case 'roles':
       case 'blog':
-            case 'news-events':
-            case 'system-logs':
-            case 'industries':
-              return adminDeleteResource(resourceKey, ids);
+      case 'news-events':
+      case 'system-logs':
+      case 'industries':
+        return adminDeleteResource(resourceKey, ids);
       default:
         throw new MissingBackendApiError('delete', resourceKey);
     }
@@ -229,6 +229,7 @@ function toAdminQueryParams(params: ResourceListParams) {
   return {
     search: params.query || undefined,
     status: params.status && params.status !== 'all' ? params.status : undefined,
+    activity: params.activity && params.activity !== 'all' ? params.activity : undefined,
     page: params.page ?? 1,
     limit: params.pageSize ?? 8,
   };
@@ -371,4 +372,3 @@ async function listBrands(params: ResourceListParams) {
 
   return toAdminListResult(response.data.data ?? [], params, response.data.pagination);
 }
-
