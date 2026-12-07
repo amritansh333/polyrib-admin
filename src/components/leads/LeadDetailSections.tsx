@@ -3,9 +3,9 @@ import type { DataEntity } from '../../types/admin';
 import './Leads.css';
 
 export function formatLeadDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -16,7 +16,7 @@ export function formatLeadDate(value?: string) {
 }
 
 function display(value?: string | null) {
-  return value?.trim() || '—';
+  return value?.trim() || '-';
 }
 
 export function LeadContactCard({ item }: { item: DataEntity }) {
@@ -34,7 +34,7 @@ export function LeadContactCard({ item }: { item: DataEntity }) {
                 {item.email}
               </a>
             ) : (
-              '—'
+              '-'
             )
           }
         />
@@ -46,7 +46,7 @@ export function LeadContactCard({ item }: { item: DataEntity }) {
                 {item.mobileNumber}
               </a>
             ) : (
-              '—'
+              '-'
             )
           }
         />
@@ -85,7 +85,7 @@ export function LeadProductCard({
                 {route}
               </a>
             ) : (
-              '—'
+              '-'
             )
           }
         />
@@ -109,7 +109,7 @@ export function LeadVerificationCard({ item }: { item: DataEntity }) {
       <div className="lead-detail-card-body grid gap-3 sm:grid-cols-2">
         <DetailField
           label="Lead status"
-          value={display(String(item.status || '').replace(/_/g, ' ') || '—')}
+          value={display(String(item.status || '').replace(/_/g, ' ') || '-')}
         />
         <DetailField label="Verified at" value={formatLeadDate(item.verifiedAt)} />
         <DetailField label="Last viewed" value={formatLeadDate(item.lastViewedAt)} />

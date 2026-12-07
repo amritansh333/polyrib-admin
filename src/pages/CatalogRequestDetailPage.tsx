@@ -8,7 +8,17 @@ import EmptyState from '../components/EmptyState';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import useResourceItem from '../hooks/useResourceItem';
 
-const FIELD_ORDER = ['_id', 'id', 'name', 'phone', 'email', 'catalog_name', 'message', 'created_at', '__v'];
+const FIELD_ORDER = [
+  '_id',
+  'id',
+  'name',
+  'phone',
+  'email',
+  'catalog_name',
+  'message',
+  'created_at',
+  '__v',
+];
 
 export default function CatalogRequestDetailPage() {
   const { id } = useParams();
@@ -25,7 +35,61 @@ export default function CatalogRequestDetailPage() {
 
     const extras = Object.keys(item as Record<string, unknown>)
       .filter((key) => !FIELD_ORDER.includes(key))
-      .filter((key) => !['description', 'descriptionArray', 'status', 'owner', 'updatedAt', 'createdAt', 'category', 'categoryName', 'brand', 'material', 'materialIds', 'industryIds', 'source', 'slug', 'experience', 'heroTitle', 'heroSubtitle', 'technicalCharacteristics', 'applications', 'specifications', 'downloads', 'downloadRecords', 'order', 'isVisible', 'subCategory', 'subCategories', 'company', 'region', 'role', 'size', 'image', 'file', 'files', 'seo', 'notes', 'fullName', 'firstName', 'lastName', 'mobileNumber', 'companyName', 'productId', 'productName', 'productSlug', 'currentRoute', 'downloadCount', 'lastDownloadedAt', 'downloadHistory', 'verifiedAt', 'product', 'requirement'].includes(key))
+      .filter(
+        (key) =>
+          ![
+            'description',
+            'descriptionArray',
+            'status',
+            'owner',
+            'updatedAt',
+            'createdAt',
+            'category',
+            'categoryName',
+            'brand',
+            'material',
+            'materialIds',
+            'industryIds',
+            'source',
+            'slug',
+            'experience',
+            'heroTitle',
+            'heroSubtitle',
+            'technicalCharacteristics',
+            'applications',
+            'specifications',
+            'downloads',
+            'downloadRecords',
+            'order',
+            'isVisible',
+            'subCategory',
+            'subCategories',
+            'company',
+            'region',
+            'role',
+            'size',
+            'image',
+            'file',
+            'files',
+            'seo',
+            'notes',
+            'fullName',
+            'firstName',
+            'lastName',
+            'mobileNumber',
+            'companyName',
+            'productId',
+            'productName',
+            'productSlug',
+            'currentRoute',
+            'downloadCount',
+            'lastDownloadedAt',
+            'downloadHistory',
+            'verifiedAt',
+            'product',
+            'requirement',
+          ].includes(key)
+      )
       .filter((key) => {
         const value = (item as Record<string, unknown>)[key];
         return value !== undefined && value !== null && value !== '';
@@ -35,7 +99,10 @@ export default function CatalogRequestDetailPage() {
       const first = FIELD_ORDER.indexOf(a);
       const second = FIELD_ORDER.indexOf(b);
       if (first !== -1 || second !== -1) {
-        return (first === -1 ? FIELD_ORDER.length : first) - (second === -1 ? FIELD_ORDER.length : second);
+        return (
+          (first === -1 ? FIELD_ORDER.length : first) -
+          (second === -1 ? FIELD_ORDER.length : second)
+        );
       }
       return a.localeCompare(b);
     });
@@ -77,18 +144,29 @@ export default function CatalogRequestDetailPage() {
             <DashboardCard title="Request details" className="xl:col-span-1">
               <div className="grid gap-px overflow-hidden border border-divider bg-divider">
                 {fields.map((key) => (
-                  <DetailRow key={key} label={labelForKey(key)} value={renderFieldValue(key, (item as any)[key])} />
+                  <DetailRow
+                    key={key}
+                    label={labelForKey(key)}
+                    value={renderFieldValue(key, (item as any)[key])}
+                  />
                 ))}
               </div>
             </DashboardCard>
 
-            <DashboardCard title="Administration" description="This resource is read-only. Catalog requests are submitted via the public website.">
+            <DashboardCard
+              title="Administration"
+              description="This resource is read-only. Catalog requests are submitted via the public website."
+            >
               <div className="space-y-4">
                 <div className="rounded-3xl border border-divider bg-surface-raised p-4">
                   <p className="text-sm font-semibold text-charcoal">Record source</p>
                   <p className="mt-2 text-sm text-charcoal-light">Public website submission</p>
                 </div>
-                <Button type="button" variant="outline" onClick={() => navigate('/catalogrequests')}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate('/catalogrequests')}
+                >
                   Back to list
                 </Button>
               </div>
@@ -102,7 +180,7 @@ export default function CatalogRequestDetailPage() {
 
 function renderFieldValue(key: string, value: unknown) {
   if (value === undefined || value === null || value === '') {
-    return '—';
+    return '-';
   }
 
   if (key === 'email' && typeof value === 'string') {
@@ -122,7 +200,9 @@ function renderFieldValue(key: string, value: unknown) {
   }
 
   if (key === '_id' || key === 'id') {
-    return <code className="block break-all text-sm font-mono text-charcoal-light">{String(value)}</code>;
+    return (
+      <code className="block break-all text-sm font-mono text-charcoal-light">{String(value)}</code>
+    );
   }
 
   if (isDateLike(value)) {
@@ -130,7 +210,7 @@ function renderFieldValue(key: string, value: unknown) {
   }
 
   if (Array.isArray(value)) {
-    if (value.length === 0) return '—';
+    if (value.length === 0) return '-';
     return (
       <ul className="list-disc space-y-1 pl-5 text-sm text-charcoal-light">
         {value.map((item, index) => (
@@ -154,7 +234,9 @@ function renderFieldValue(key: string, value: unknown) {
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="bg-surface-raised p-4">
-      <dt className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{label}</dt>
+      <dt className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        {label}
+      </dt>
       <dd className="mt-1 text-sm font-semibold text-charcoal">{value}</dd>
     </div>
   );
@@ -173,5 +255,8 @@ function formatDate(value: string) {
 }
 
 function isDateLike(value: unknown): value is Date | string {
-  return value instanceof Date || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value));
+  return (
+    value instanceof Date ||
+    (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value))
+  );
 }

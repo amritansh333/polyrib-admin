@@ -49,11 +49,11 @@ export default function useDashboardData({
           const payload = (response.data && response.data.data) || {};
           const remoteCounts = payload.counts || {};
 
-          // Use the dashboard payload only — do NOT fetch individual resources when a summary endpoint exists
+          // Use the dashboard payload only - do NOT fetch individual resources when a summary endpoint exists
           const productRows = { rows: payload.latestProducts || [] };
           const leadRows = { rows: payload.latestLeads || [] };
           const downloadRows = { rows: payload.latestDownloads || [] };
-          // Materials preview is not provided by the payload in some versions — default to empty
+          // Materials preview is not provided by the payload in some versions - default to empty
           const materialRows = { rows: payload.latestMaterials || [] };
 
           if (!active) return;

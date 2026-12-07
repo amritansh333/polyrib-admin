@@ -91,10 +91,10 @@ export default function DrawingRequestFormPage() {
             <div className="grid gap-6 xl:grid-cols-3">
               <DashboardCard title="Request information" className="xl:col-span-2">
                 <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
-                  <DetailRow label="Full Name" value={item.fullName || item.name || '—'} />
-                  <DetailRow label="Company" value={item.company || '—'} />
-                  <DetailRow label="Email" value={item.email || '—'} />
-                  <DetailRow label="Phone" value={item.phone || '—'} />
+                  <DetailRow label="Full Name" value={item.fullName || item.name || '-'} />
+                  <DetailRow label="Company" value={item.company || '-'} />
+                  <DetailRow label="Email" value={item.email || '-'} />
+                  <DetailRow label="Phone" value={item.phone || '-'} />
                   <DetailRow
                     label="Notes"
                     value={
@@ -162,8 +162,8 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
 }
 
 function formatDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }

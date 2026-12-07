@@ -18,8 +18,13 @@ export default function ProductDetailPage() {
   const { item, loading, error } = useResourceItem('products', id);
   const product = item as DataEntity & Record<string, unknown>;
 
-  const status = product?.status ??
-    (product?.isVisible === false ? 'Draft' : product?.isVisible === true ? 'Published' : 'Unknown');
+  const status =
+    product?.status ??
+    (product?.isVisible === false
+      ? 'Draft'
+      : product?.isVisible === true
+        ? 'Published'
+        : 'Unknown');
 
   if (loading) {
     return (
@@ -55,7 +60,10 @@ export default function ProductDetailPage() {
   const applications = Array.isArray(product.applications) ? product.applications : [];
   const materials = Array.isArray(product.materials) ? product.materials : [];
   const industries = Array.isArray(product.industries) ? product.industries : [];
-  const specifications = product.specifications && typeof product.specifications === 'object' ? product.specifications : {};
+  const specifications =
+    product.specifications && typeof product.specifications === 'object'
+      ? product.specifications
+      : {};
   const downloads = Array.isArray((product as any).downloadRecords)
     ? (product as any).downloadRecords
     : Array.isArray(product.downloads)
@@ -67,7 +75,7 @@ export default function ProductDetailPage() {
       : null;
   const seo = product.seo ?? {};
   const pdfUrl = String(product.pdfUrl ?? '');
-  const productPath = String(product.path ?? '—');
+  const productPath = String(product.path ?? '-');
 
   return (
     <>
@@ -99,19 +107,25 @@ export default function ProductDetailPage() {
         <div className="grid gap-6 xl:grid-cols-3">
           <DashboardCard title="Product Overview" className="xl:col-span-2">
             <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
-              <DetailRow label="ID" value={String(product.id ?? '—')} />
-              <DetailRow label="Name" value={product.name ?? '—'} />
-              <DetailRow label="Slug" value={product.slug ?? '—'} />
+              <DetailRow label="ID" value={String(product.id ?? '-')} />
+              <DetailRow label="Name" value={product.name ?? '-'} />
+              <DetailRow label="Slug" value={product.slug ?? '-'} />
               <DetailRow label="Status" value={status} />
-              <DetailRow label="Visible" value={product.isVisible === undefined ? '—' : String(product.isVisible)} />
-              <DetailRow label="Experience" value={product.experience ?? '—'} />
-              <DetailRow label="Order" value={product.order !== undefined ? String(product.order) : '—'} />
+              <DetailRow
+                label="Visible"
+                value={product.isVisible === undefined ? '-' : String(product.isVisible)}
+              />
+              <DetailRow label="Experience" value={product.experience ?? '-'} />
+              <DetailRow
+                label="Order"
+                value={product.order !== undefined ? String(product.order) : '-'}
+              />
               <DetailRow label="Created at" value={formatDate(product.createdAt)} />
               <DetailRow label="Updated at" value={formatDate(product.updatedAt)} />
               <DetailRow label="Path" value={productPath} />
               <DetailRow
                 label="PDF"
-                value={pdfUrl ? <LinkValue url={pdfUrl} label="Open PDF" /> : '—'}
+                value={pdfUrl ? <LinkValue url={pdfUrl} label="Open PDF" /> : '-'}
               />
             </dl>
           </DashboardCard>
@@ -119,7 +133,12 @@ export default function ProductDetailPage() {
           <DashboardCard title="Media">
             {product.image ? (
               <>
-                <a href={resolveAdminAssetUrl(product.image)} target="_blank" rel="noreferrer" className="block">
+                <a
+                  href={resolveAdminAssetUrl(product.image)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block"
+                >
                   <img
                     src={resolveAdminAssetUrl(product.image)}
                     alt={product.name ?? 'Product image'}
@@ -165,7 +184,10 @@ export default function ProductDetailPage() {
             <DashboardCard title="Description" className="xl:col-span-2">
               <div className="space-y-4">
                 {descriptionArray.map((line, index) => (
-                  <p key={index} className="whitespace-pre-wrap text-sm leading-6 text-charcoal-light">
+                  <p
+                    key={index}
+                    className="whitespace-pre-wrap text-sm leading-6 text-charcoal-light"
+                  >
                     {String(line)}
                   </p>
                 ))}
@@ -197,7 +219,10 @@ export default function ProductDetailPage() {
             <DashboardCard title="Specifications" className="xl:col-span-2">
               <div className="grid gap-3">
                 {Object.entries(specifications).map(([key, value]) => (
-                  <div key={key} className="rounded-3xl border border-divider bg-surface-raised p-4">
+                  <div
+                    key={key}
+                    className="rounded-3xl border border-divider bg-surface-raised p-4"
+                  >
                     <p className="text-sm font-semibold text-charcoal">{key}</p>
                     <p className="mt-1 text-sm text-charcoal-light">
                       {typeof value === 'object' ? JSON.stringify(value) : String(value)}
@@ -217,8 +242,12 @@ export default function ProductDetailPage() {
                     className="rounded-3xl border border-divider bg-surface-raised p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
-                      <p className="font-semibold text-charcoal">{String((download as any).label ?? 'Download')}</p>
-                      <p className="mt-1 text-sm text-charcoal-light break-all">{String((download as any).url ?? '—')}</p>
+                      <p className="font-semibold text-charcoal">
+                        {String((download as any).label ?? 'Download')}
+                      </p>
+                      <p className="mt-1 text-sm text-charcoal-light break-all">
+                        {String((download as any).url ?? '-')}
+                      </p>
                     </div>
                     {(download as any).url ? (
                       <Button
@@ -241,30 +270,50 @@ export default function ProductDetailPage() {
             </DashboardCard>
           )}
 
-          {(seo.metaTitle || seo.metaDescription || Array.isArray(seo.keywords) && seo.keywords.length > 0) && (
+          {(seo.metaTitle ||
+            seo.metaDescription ||
+            (Array.isArray(seo.keywords) && seo.keywords.length > 0)) && (
             <DashboardCard title="SEO" className="xl:col-span-2">
-              <DetailRow label="Meta Title" value={seo.metaTitle ?? '—'} />
-              <DetailRow label="Meta Description" value={seo.metaDescription ?? '—'} />
-              <DetailRow label="Keywords" value={Array.isArray(seo.keywords) ? seo.keywords.join(', ') : '—'} />
+              <DetailRow label="Meta Title" value={seo.metaTitle ?? '-'} />
+              <DetailRow label="Meta Description" value={seo.metaDescription ?? '-'} />
+              <DetailRow
+                label="Keywords"
+                value={Array.isArray(seo.keywords) ? seo.keywords.join(', ') : '-'}
+              />
             </DashboardCard>
           )}
 
-          {(product as any).enquiries && Array.isArray((product as any).enquiries) && (product as any).enquiries.length > 0 && (
-            <DashboardCard title="Related Enquiries" className="xl:col-span-2">
-              <ul className="space-y-3">
-                {((product as any).enquiries as any[]).map((enquiry, index) => (
-                  <li key={index} className="rounded-3xl border border-divider bg-surface-raised p-4">
-                    <p className="font-semibold text-charcoal">{enquiry.fullName ?? enquiry.name ?? `Enquiry ${index + 1}`}</p>
-                    <p className="mt-1 text-sm text-charcoal-light">{enquiry.product ?? enquiry.productName ?? 'No product detail'}</p>
-                    {enquiry.createdAt ? <p className="mt-2 text-xs text-muted-foreground">{formatDate(String(enquiry.createdAt))}</p> : null}
-                  </li>
-                ))}
-              </ul>
-            </DashboardCard>
-          )}
+          {(product as any).enquiries &&
+            Array.isArray((product as any).enquiries) &&
+            (product as any).enquiries.length > 0 && (
+              <DashboardCard title="Related Enquiries" className="xl:col-span-2">
+                <ul className="space-y-3">
+                  {((product as any).enquiries as any[]).map((enquiry, index) => (
+                    <li
+                      key={index}
+                      className="rounded-3xl border border-divider bg-surface-raised p-4"
+                    >
+                      <p className="font-semibold text-charcoal">
+                        {enquiry.fullName ?? enquiry.name ?? `Enquiry ${index + 1}`}
+                      </p>
+                      <p className="mt-1 text-sm text-charcoal-light">
+                        {enquiry.product ?? enquiry.productName ?? 'No product detail'}
+                      </p>
+                      {enquiry.createdAt ? (
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          {formatDate(String(enquiry.createdAt))}
+                        </p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </DashboardCard>
+            )}
 
           <DashboardCard title="Raw Data" className="xl:col-span-3">
-            <pre className="max-h-96 overflow-auto p-3 text-xs">{JSON.stringify(product, null, 2)}</pre>
+            <pre className="max-h-96 overflow-auto p-3 text-xs">
+              {JSON.stringify(product, null, 2)}
+            </pre>
           </DashboardCard>
         </div>
       </PageContainer>
@@ -273,26 +322,29 @@ export default function ProductDetailPage() {
 }
 
 function renderReference(value: unknown) {
-  if (!value) return '—';
+  if (!value) return '-';
   if (typeof value === 'string') return value;
   if (typeof value === 'object' && value !== null) {
     const ref = value as { name?: string; slug?: string; id?: string; _id?: string };
     if (ref.name) {
       return ref.slug ? `${ref.name} (${ref.slug})` : ref.name;
     }
-    return String(ref.id ?? ref._id ?? '—');
+    return String(ref.id ?? ref._id ?? '-');
   }
   return String(value);
 }
 
 function renderArray(values: unknown[], renderItem: (value: unknown) => React.ReactNode) {
   if (!Array.isArray(values) || values.length === 0) {
-    return '—';
+    return '-';
   }
   return (
     <ul className="space-y-2">
       {values.map((value, index) => (
-        <li key={index} className="rounded-3xl border border-divider bg-surface-raised px-3 py-2 text-sm text-charcoal">
+        <li
+          key={index}
+          className="rounded-3xl border border-divider bg-surface-raised px-3 py-2 text-sm text-charcoal"
+        >
           {renderItem(value)}
         </li>
       ))}
@@ -305,8 +357,12 @@ function renderMachineComponentData(data: Record<string, unknown>) {
     <div className="space-y-4">
       {Object.entries(data).map(([key, value]) => (
         <div key={key}>
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{key}</p>
-          <p className="mt-2 text-sm text-charcoal-light">{typeof value === 'object' ? JSON.stringify(value) : String(value)}</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            {key}
+          </p>
+          <p className="mt-2 text-sm text-charcoal-light">
+            {typeof value === 'object' ? JSON.stringify(value) : String(value)}
+          </p>
         </div>
       ))}
     </div>
@@ -314,9 +370,14 @@ function renderMachineComponentData(data: Record<string, unknown>) {
 }
 
 function LinkValue({ url, label }: { url: string; label: string }) {
-  if (!url) return '—';
+  if (!url) return '-';
   return (
-    <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-primary underline">
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex items-center gap-2 text-sm text-primary underline"
+    >
       <ExternalLink className="h-3 w-3" />
       {label}
     </a>
@@ -326,7 +387,9 @@ function LinkValue({ url, label }: { url: string; label: string }) {
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="bg-surface-raised p-4">
-      <dt className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{label}</dt>
+      <dt className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        {label}
+      </dt>
       <dd className="mt-1 text-sm font-semibold text-charcoal">{value}</dd>
     </div>
   );
@@ -335,15 +398,17 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
 function DetailBlock({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-3xl border border-divider bg-surface-raised p-4">
-      <p className="text-[12px] font-bold uppercase tracking-widest text-muted-foreground">{label}</p>
+      <p className="text-[12px] font-bold uppercase tracking-widest text-muted-foreground">
+        {label}
+      </p>
       <div className="mt-2 text-sm text-charcoal-light">{value}</div>
     </div>
   );
 }
 
 function formatDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }

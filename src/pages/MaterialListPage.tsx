@@ -30,7 +30,7 @@ export default function MaterialListPage() {
         </div>
       ),
     },
-    { key: 'slug', header: 'Slug', sortable: true, render: (row) => row.slug ?? '—' },
+    { key: 'slug', header: 'Slug', sortable: true, render: (row) => row.slug ?? '-' },
     {
       key: 'description',
       header: 'Description',
@@ -41,7 +41,7 @@ export default function MaterialListPage() {
           className="max-w-[32rem] truncate text-sm text-charcoal-light"
           title={row.description || undefined}
         >
-          {row.description ?? '—'}
+          {row.description ?? '-'}
         </div>
       ),
     },
@@ -130,8 +130,8 @@ export default function MaterialListPage() {
 }
 
 function formatDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }

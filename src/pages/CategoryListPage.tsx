@@ -32,8 +32,8 @@ export default function CategoryListPage() {
         </div>
       ),
     },
-    { key: 'slug', header: 'Slug', sortable: true, render: (row) => row.slug ?? '—' },
-    { key: 'order', header: 'Order', sortable: true, render: (row) => String(row.order ?? '—') },
+    { key: 'slug', header: 'Slug', sortable: true, render: (row) => row.slug ?? '-' },
+    { key: 'order', header: 'Order', sortable: true, render: (row) => String(row.order ?? '-') },
   ];
 
   if (!config) return null;

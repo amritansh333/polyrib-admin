@@ -19,9 +19,11 @@ import type { DataEntity } from '../types/admin';
 const ENQUIRY_STATUS_OPTIONS = [
   { label: 'New', value: 'New' },
   { label: 'Contacted', value: 'Contacted' },
-  { label: 'In Progress', value: 'In Progress' },
-  { label: 'Resolved', value: 'Resolved' },
+  { label: 'Quotation In Progress', value: 'Quotation In Progress' },
+  { label: 'Quotation Sent', value: 'Quotation Sent' },
+  { label: 'Converted', value: 'Converted' },
   { label: 'Closed', value: 'Closed' },
+  { label: 'Rejected', value: 'Rejected' },
 ];
 
 export default function EnquiryListPage() {
@@ -68,7 +70,7 @@ export default function EnquiryListPage() {
       sortable: true,
       render: (row) => (
         <div className="min-w-0">
-          <p className="font-semibold text-charcoal">{row.fullName || row.name || '—'}</p>
+          <p className="font-semibold text-charcoal">{row.fullName || row.name || '-'}</p>
         </div>
       ),
     },
@@ -79,7 +81,7 @@ export default function EnquiryListPage() {
       className: 'max-w-[16rem]',
       render: (row) => (
         <div className="max-w-[16rem] truncate text-sm text-charcoal-light">
-          {row.company || '—'}
+          {row.company || '-'}
         </div>
       ),
     },
@@ -89,10 +91,10 @@ export default function EnquiryListPage() {
       sortable: true,
       className: 'max-w-[18rem]',
       render: (row) => (
-        <div className="max-w-[18rem] truncate text-sm text-charcoal-light">{row.email || '—'}</div>
+        <div className="max-w-[18rem] truncate text-sm text-charcoal-light">{row.email || '-'}</div>
       ),
     },
-    { key: 'phone', header: 'Phone', sortable: true, render: (row) => row.phone || '—' },
+    { key: 'phone', header: 'Phone', sortable: true, render: (row) => row.phone || '-' },
     {
       key: 'product',
       header: 'Product',
@@ -100,7 +102,7 @@ export default function EnquiryListPage() {
       className: 'max-w-[20rem]',
       render: (row) => (
         <div className="max-w-[20rem] truncate text-sm text-charcoal-light">
-          {row.product || '—'}
+          {row.product || '-'}
         </div>
       ),
     },
@@ -212,9 +214,9 @@ export default function EnquiryListPage() {
 }
 
 function formatDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 

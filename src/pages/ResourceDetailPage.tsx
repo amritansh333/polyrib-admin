@@ -48,10 +48,10 @@ export default function ResourceDetailPage({ config }: { config: ResourceConfig 
             <DashboardCard title="Record details" className="xl:col-span-2">
               <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
                 <DetailRow label="ID" value={item.id} />
-                <DetailRow label="Name" value={item.name || '—'} />
-                <DetailRow label="Company" value={item.company || '—'} />
-                <DetailRow label="Email" value={item.email || '—'} />
-                <DetailRow label="Phone" value={item.phone || '—'} />
+                <DetailRow label="Name" value={item.name || '-'} />
+                <DetailRow label="Company" value={item.company || '-'} />
+                <DetailRow label="Email" value={item.email || '-'} />
+                <DetailRow label="Phone" value={item.phone || '-'} />
                 <DetailRow
                   label="Status"
                   value={<StatusBadge tone={statusTone(item.status)}>{item.status}</StatusBadge>}
@@ -66,7 +66,7 @@ export default function ResourceDetailPage({ config }: { config: ResourceConfig 
                 <div>
                   <p className="section-label">Description</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-charcoal-light">
-                    {item.description || item.requirement || '—'}
+                    {item.description || item.requirement || '-'}
                   </p>
                 </div>
               </div>
@@ -90,9 +90,9 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
 }
 
 function formatDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 

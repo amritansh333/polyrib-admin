@@ -34,18 +34,23 @@ export default function SubcategoryListPage() {
         </div>
       ),
     },
-    { key: 'slug', header: 'Slug', sortable: true, render: (row) => row.slug ?? '—' },
-    { key: 'experience', header: 'Experience', sortable: true, render: (row) => row.experience ?? '—' },
+    { key: 'slug', header: 'Slug', sortable: true, render: (row) => row.slug ?? '-' },
+    {
+      key: 'experience',
+      header: 'Experience',
+      sortable: true,
+      render: (row) => row.experience ?? '-',
+    },
     {
       key: 'category',
       header: 'Category',
       sortable: true,
-      render: (row) => row.categoryName ?? (row.category ? String((row as any).category) : '—'),
+      render: (row) => row.categoryName ?? (row.category ? String((row as any).category) : '-'),
     },
     {
       key: 'image',
       header: 'Image',
-      render: (row) => (
+      render: (row) =>
         row.image ? (
           // eslint-disable-next-line jsx-a11y/img-redundant-alt
           <img
@@ -57,10 +62,14 @@ export default function SubcategoryListPage() {
           <div className="h-12 w-20 rounded border border-divider bg-surface-subtle text-xs text-center text-charcoal-light flex items-center justify-center">
             No image
           </div>
-        )
-      ),
+        ),
     },
-    { key: 'order', header: 'Order', sortable: true, render: (row) => String((row as any).order ?? '—') },
+    {
+      key: 'order',
+      header: 'Order',
+      sortable: true,
+      render: (row) => String((row as any).order ?? '-'),
+    },
   ];
 
   if (!config) return null;

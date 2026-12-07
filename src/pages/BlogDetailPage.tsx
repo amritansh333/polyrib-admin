@@ -72,7 +72,7 @@ export default function BlogDetailPage() {
       ? BLOG_FALLBACK_IMAGE
       : resolveBlogImageUrl(blog.image)
     : BLOG_FALLBACK_IMAGE;
-  const publishedValue = isPublished && blog?.publishedAt ? formatDate(blog.publishedAt) : '—';
+  const publishedValue = isPublished && blog?.publishedAt ? formatDate(blog.publishedAt) : '-';
 
   return (
     <>

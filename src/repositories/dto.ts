@@ -105,12 +105,22 @@ export type BackendEntityDto = {
   product?: string;
   notes?: string;
   files?: Array<{
+    fileId?: string;
     originalName?: string;
+    originalFilename?: string;
     storedName?: string;
+    storedFilename?: string;
     mimeType?: string;
+    detectedMimeType?: string;
     extension?: string;
     size?: number;
+    fileSize?: number;
     relativePath?: string;
+    validationStatus?: string;
+    scanStatus?: string;
+    storageProvider?: string;
+    previewAvailable?: boolean;
+    canDownload?: boolean;
   }>;
 };
 

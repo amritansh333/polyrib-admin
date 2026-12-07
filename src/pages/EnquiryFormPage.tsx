@@ -73,10 +73,10 @@ export default function EnquiryFormPage() {
           <form onSubmit={handleSaveStatus} className="space-y-6">
             <DashboardCard title="Contact Information">
               <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
-                <DetailRow label="Full Name" value={item.fullName || item.name || '—'} />
-                <DetailRow label="Company" value={item.company || '—'} />
-                <DetailRow label="Email" value={item.email || '—'} />
-                <DetailRow label="Phone" value={item.phone || '—'} />
+                <DetailRow label="Full Name" value={item.fullName || item.name || '-'} />
+                <DetailRow label="Company" value={item.company || '-'} />
+                <DetailRow label="Email" value={item.email || '-'} />
+                <DetailRow label="Phone" value={item.phone || '-'} />
               </dl>
             </DashboardCard>
 
@@ -84,18 +84,18 @@ export default function EnquiryFormPage() {
               <div className="space-y-4">
                 <div>
                   <p className="section-label">Product</p>
-                  <p className="mt-1 font-semibold text-charcoal">{item.product || '—'}</p>
+                  <p className="mt-1 font-semibold text-charcoal">{item.product || '-'}</p>
                 </div>
                 <div>
                   <p className="section-label">Requirement</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-charcoal-light">
-                    {item.requirement || '—'}
+                    {item.requirement || '-'}
                   </p>
                 </div>
                 <div>
                   <p className="section-label">Notes</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-charcoal-light">
-                    {item.notes || '—'}
+                    {item.notes || '-'}
                   </p>
                 </div>
               </div>

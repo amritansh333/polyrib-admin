@@ -53,6 +53,7 @@ const permissionMap: Record<Role, Permission[]> = {
     'drawingRequests.read',
     'drawingRequests.update',
     'drawingRequests.delete',
+    'drawingRequests.download',
     'catalogRequests.read',
     'catalogRequests.update',
     'catalogRequests.delete',
@@ -109,7 +110,7 @@ export async function sendResetEmail(email: string): Promise<boolean> {
 }
 
 export async function resetPassword(_token: string, _newPassword: string): Promise<boolean> {
-  // token ignored in mock — always succeed
+  // token ignored in mock - always succeed
   await new Promise((r) => setTimeout(r, 300));
   return true;
 }

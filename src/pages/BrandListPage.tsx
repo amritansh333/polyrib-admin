@@ -14,7 +14,6 @@ import { useToast } from '../providers/ToastProvider';
 import { resources } from '../services/mockData';
 import type { DataEntity } from '../types/admin';
 
-
 export default function BrandListPage() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -33,7 +32,7 @@ export default function BrandListPage() {
         </div>
       ),
     },
-    { key: 'slug', header: 'Slug', sortable: true, render: (row) => row.slug ?? '—' },
+    { key: 'slug', header: 'Slug', sortable: true, render: (row) => row.slug ?? '-' },
     {
       key: 'createdAt',
       header: 'Created At',
@@ -128,8 +127,8 @@ export default function BrandListPage() {
 }
 
 function formatDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }

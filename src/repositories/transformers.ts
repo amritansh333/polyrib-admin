@@ -1,4 +1,4 @@
-import type { DataEntity, EntityStatus } from '../types/admin';
+import type { DataEntity, DrawingRequestFile, EntityStatus } from '../types/admin';
 import { resources } from '../services/mockData';
 import type {
   BackendBrandBySubcategoryDto,
@@ -121,12 +121,22 @@ export function toDataEntity(dto: BackendEntityDto): DataEntity {
   if (dto.notes !== undefined) entity.notes = dto.notes;
   if (Array.isArray(dto.files)) {
     entity.files = dto.files.map((file) => ({
-      originalName: String(file.originalName ?? ''),
-      storedName: String(file.storedName ?? ''),
-      mimeType: String(file.mimeType ?? ''),
+      fileId: String(file.fileId ?? ''),
+      originalName: String(file.originalName ?? file.originalFilename ?? ''),
+      originalFilename: String(file.originalFilename ?? file.originalName ?? ''),
+      storedName: String(file.storedName ?? file.storedFilename ?? ''),
+      storedFilename: String(file.storedFilename ?? file.storedName ?? ''),
+      mimeType: String(file.mimeType ?? file.detectedMimeType ?? ''),
+      detectedMimeType: String(file.detectedMimeType ?? file.mimeType ?? ''),
       extension: String(file.extension ?? ''),
-      size: Number(file.size ?? 0),
+      size: Number(file.size ?? file.fileSize ?? 0),
+      fileSize: Number(file.fileSize ?? file.size ?? 0),
       relativePath: String(file.relativePath ?? ''),
+      validationStatus: normalizeFileValidationStatus(file.validationStatus ?? file.scanStatus),
+      scanStatus: file.scanStatus,
+      storageProvider: file.storageProvider ?? 'cloudinary',
+      previewAvailable: Boolean(file.previewAvailable),
+      canDownload: file.canDownload !== false,
     }));
   }
 
@@ -263,6 +273,16 @@ function toReferenceList(values: Array<string | BackendReferenceDto> | undefined
     const name = toReferenceName(value);
     return name ? [name] : [];
   });
+}
+
+function normalizeFileValidationStatus(value: unknown): DrawingRequestFile['validationStatus'] {
+  const normalized = String(value ?? '').trim().toLowerCase().replace(/[_-]+/g, ' ');
+  if (normalized === 'validated' || normalized === 'clean') return 'Validated';
+  if (normalized === 'rejected') return 'Rejected';
+  if (normalized === 'scanning') return 'Scanning';
+  if (normalized === 'failed' || normalized === 'validation failed') return 'Failed';
+  if (normalized === 'validation pending' || normalized === 'pending') return 'Pending';
+  return 'Pending';
 }
 
 function normalizeStatus(

@@ -66,16 +66,16 @@ export default function BrandDetailPage() {
             <DashboardCard title="Brand details" className="xl:col-span-2">
               <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
                 <DetailRow label="ID" value={item.id} />
-                <DetailRow label="Name" value={item.name || '—'} />
-                <DetailRow label="Slug" value={item.slug || '—'} />
-                <DetailRow label="Experience" value={item.experience || '—'} />
+                <DetailRow label="Name" value={item.name || '-'} />
+                <DetailRow label="Slug" value={item.slug || '-'} />
+                <DetailRow label="Experience" value={item.experience || '-'} />
                 <DetailRow
                   label="Order"
-                  value={item.order !== undefined ? String(item.order) : '—'}
+                  value={item.order !== undefined ? String(item.order) : '-'}
                 />
                 <DetailRow
                   label="Visible"
-                  value={item.isVisible === undefined ? '—' : String(item.isVisible)}
+                  value={item.isVisible === undefined ? '-' : String(item.isVisible)}
                 />
                 <DetailRow label="Created at" value={formatDate(item.createdAt)} />
                 <DetailRow label="Updated at" value={formatDate(item.updatedAt)} />
@@ -126,13 +126,13 @@ export default function BrandDetailPage() {
                       ) : (
                         <>
                           <p className="font-semibold text-charcoal">
-                            {item.subCategory.name || '—'}
+                            {item.subCategory.name || '-'}
                           </p>
                           <p className="text-sm text-charcoal-light">
-                            {item.subCategory.slug || '—'}
+                            {item.subCategory.slug || '-'}
                           </p>
                           <p className="mt-2 text-xs text-muted-foreground">
-                            ID: {item.subCategory.id || '—'}
+                            ID: {item.subCategory.id || '-'}
                           </p>
                         </>
                       )}
@@ -182,8 +182,8 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
 }
 
 function formatDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }

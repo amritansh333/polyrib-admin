@@ -43,6 +43,7 @@ export type Permission =
   | 'drawingRequests.read'
   | 'drawingRequests.update'
   | 'drawingRequests.delete'
+  | 'drawingRequests.download'
   | 'catalogRequests.read'
   | 'catalogRequests.update'
   | 'catalogRequests.delete'

@@ -7,12 +7,12 @@ import Pagination from '../Pagination';
 import type { DataEntity } from '../../types/admin';
 import './Leads.css';
 
-const value = (input?: string | null) => input?.trim() || '—';
+const value = (input?: string | null) => input?.trim() || '-';
 
 export function formatLeadDate(input?: string) {
-  if (!input) return '—';
+  if (!input) return '-';
   const date = new Date(input);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -23,7 +23,7 @@ export function formatLeadDate(input?: string) {
 }
 
 export function leadName(row: DataEntity) {
-  return [row.firstName, row.lastName].filter(Boolean).join(' ').trim() || '—';
+  return [row.firstName, row.lastName].filter(Boolean).join(' ').trim() || '-';
 }
 
 export default function LeadsTable({

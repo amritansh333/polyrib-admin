@@ -18,7 +18,10 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
   const navigate = useNavigate();
   const toast = useToast();
   const repository = useRepository();
-  const { item, loading, error, save } = useResourceItem('subcategories', mode === 'edit' ? id : undefined);
+  const { item, loading, error, save } = useResourceItem(
+    'subcategories',
+    mode === 'edit' ? id : undefined
+  );
   const config = resources.find((r) => r.key === 'subcategories');
   const [categories, setCategories] = React.useState<Array<{ id: string; name: string }>>([]);
 
@@ -77,8 +80,14 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
         image: null,
         heroTitle: item.heroTitle ?? '',
         heroSubtitle: item.heroSubtitle ?? '',
-        description: Array.isArray(item.description) ? item.description : item.description ? [String(item.description)] : [],
-        technicalCharacteristics: Array.isArray(item.technicalCharacteristics) ? item.technicalCharacteristics : [],
+        description: Array.isArray(item.description)
+          ? item.description
+          : item.description
+            ? [String(item.description)]
+            : [],
+        technicalCharacteristics: Array.isArray(item.technicalCharacteristics)
+          ? item.technicalCharacteristics
+          : [],
         applications: Array.isArray(item.applications) ? item.applications : [],
         specifications:
           item.specifications && typeof item.specifications === 'object'
@@ -111,7 +120,10 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
   };
 
   const removeArrayItem = (key: string, idx: number) => {
-    setValues((cur: any) => ({ ...cur, [key]: (cur[key] ?? []).filter((_: any, i: number) => i !== idx) }));
+    setValues((cur: any) => ({
+      ...cur,
+      [key]: (cur[key] ?? []).filter((_: any, i: number) => i !== idx),
+    }));
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -144,23 +156,29 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
         heroTitle: String(values.heroTitle ?? ''),
         heroSubtitle: String(values.heroSubtitle ?? ''),
         description: Array.isArray(values.description) ? values.description : [],
-        technicalCharacteristics: Array.isArray(values.technicalCharacteristics) ? values.technicalCharacteristics : [],
+        technicalCharacteristics: Array.isArray(values.technicalCharacteristics)
+          ? values.technicalCharacteristics
+          : [],
         applications: Array.isArray(values.applications) ? values.applications : [],
         specifications: cleanedSpecifications,
-        downloads: Array.isArray(values.downloads) ? values.downloads.filter((download: any) => download.url || download.label) : [],
+        downloads: Array.isArray(values.downloads)
+          ? values.downloads.filter((download: any) => download.url || download.label)
+          : [],
         seo: values.seo ? values.seo : {},
         experience: values.experience ?? undefined,
       };
 
       // handle image upload if a new File was selected
       if (values.image instanceof File) {
-        const uploaded = await uploadService.uploadImage(values.image as File, { resourceKey: 'subcategories' });
+        const uploaded = await uploadService.uploadImage(values.image as File, {
+          resourceKey: 'subcategories',
+        });
         payload.image = uploaded.url;
       } else if (item && item.image && !values.image) {
         // preserve existing image when not replaced (do nothing)
       }
 
-      // When creating, backend requires name, slug, category — others optional
+      // When creating, backend requires name, slug, category - others optional
 
       // Use save helper which calls repository.create/update
       await save(payload);
@@ -176,7 +194,16 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
   if (loading) {
     return (
       <>
-        <PageHeader eyebrow={config?.eyebrow} title={mode === 'create' ? 'New Subcategory' : `Edit ${item?.name ?? 'Subcategory'}`} description={config?.description} breadcrumbs={[{ to: '/dashboard', label: 'Admin' }, { to: '/subcategories', label: 'Subcategories' }]} meta={<div/>} />
+        <PageHeader
+          eyebrow={config?.eyebrow}
+          title={mode === 'create' ? 'New Subcategory' : `Edit ${item?.name ?? 'Subcategory'}`}
+          description={config?.description}
+          breadcrumbs={[
+            { to: '/dashboard', label: 'Admin' },
+            { to: '/subcategories', label: 'Subcategories' },
+          ]}
+          meta={<div />}
+        />
         <PageContainer>
           <LoadingSkeleton className="h-64 w-full" />
         </PageContainer>
@@ -187,9 +214,21 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
   if (mode === 'edit' && (error || !item)) {
     return (
       <>
-        <PageHeader eyebrow={config?.eyebrow} title={`Edit ${item?.name ?? 'Subcategory'}`} description={config?.description} breadcrumbs={[{ to: '/dashboard', label: 'Admin' }, { to: '/subcategories', label: 'Subcategories' }]} meta={<div/>} />
+        <PageHeader
+          eyebrow={config?.eyebrow}
+          title={`Edit ${item?.name ?? 'Subcategory'}`}
+          description={config?.description}
+          breadcrumbs={[
+            { to: '/dashboard', label: 'Admin' },
+            { to: '/subcategories', label: 'Subcategories' },
+          ]}
+          meta={<div />}
+        />
         <PageContainer>
-          <EmptyState title="Subcategory unavailable" description={error ?? 'This subcategory cannot be edited.'} />
+          <EmptyState
+            title="Subcategory unavailable"
+            description={error ?? 'This subcategory cannot be edited.'}
+          />
         </PageContainer>
       </>
     );
@@ -199,9 +238,20 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
     <>
       <PageHeader
         eyebrow={config?.eyebrow}
-        title={mode === 'create' ? (config?.newLabel ?? 'New Subcategory') : `Edit ${item?.name ?? 'Subcategory'}`}
+        title={
+          mode === 'create'
+            ? (config?.newLabel ?? 'New Subcategory')
+            : `Edit ${item?.name ?? 'Subcategory'}`
+        }
         description={config?.description}
-        breadcrumbs={[{ to: '/dashboard', label: 'Admin' }, { to: '/subcategories', label: 'Subcategories' }, { to: mode === 'create' ? '/subcategories/new' : `/subcategories/${id}/edit`, label: mode === 'create' ? 'New' : 'Edit' }]}
+        breadcrumbs={[
+          { to: '/dashboard', label: 'Admin' },
+          { to: '/subcategories', label: 'Subcategories' },
+          {
+            to: mode === 'create' ? '/subcategories/new' : `/subcategories/${id}/edit`,
+            label: mode === 'create' ? 'New' : 'Edit',
+          },
+        ]}
         meta={<div />}
       />
 
@@ -210,20 +260,42 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
           <form onSubmit={submit} className="space-y-6">
             <div className="grid gap-5 md:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Name</label>
-                <input className="mt-1 block w-full rounded border border-divider px-3 py-2" value={values.name} onChange={(e) => updateField('name', e.target.value)} />
-                {errors.name && <p className="mt-1 text-xs font-semibold text-red-600">{errors.name}</p>}
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Name
+                </label>
+                <input
+                  className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                  value={values.name}
+                  onChange={(e) => updateField('name', e.target.value)}
+                />
+                {errors.name && (
+                  <p className="mt-1 text-xs font-semibold text-red-600">{errors.name}</p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Slug</label>
-                <input className="mt-1 block w-full rounded border border-divider px-3 py-2" value={values.slug} onChange={(e) => updateField('slug', e.target.value)} />
-                {errors.slug && <p className="mt-1 text-xs font-semibold text-red-600">{errors.slug}</p>}
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Slug
+                </label>
+                <input
+                  className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                  value={values.slug}
+                  onChange={(e) => updateField('slug', e.target.value)}
+                />
+                {errors.slug && (
+                  <p className="mt-1 text-xs font-semibold text-red-600">{errors.slug}</p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Category</label>
-                <select className="mt-1 block w-full rounded border border-divider bg-white px-3 py-2" value={values.category} onChange={(e) => updateField('category', e.target.value)}>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Category
+                </label>
+                <select
+                  className="mt-1 block w-full rounded border border-divider bg-white px-3 py-2"
+                  value={values.category}
+                  onChange={(e) => updateField('category', e.target.value)}
+                >
                   <option value="">Select category</option>
                   {categories.map((category) => (
                     <option key={category.id} value={category.id}>
@@ -231,19 +303,36 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
                     </option>
                   ))}
                 </select>
-                <p className="mt-1 text-xs text-muted-foreground">Choose the category this subcategory belongs to.</p>
-                {errors.category && <p className="mt-1 text-xs font-semibold text-red-600">{errors.category}</p>}
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Choose the category this subcategory belongs to.
+                </p>
+                {errors.category && (
+                  <p className="mt-1 text-xs font-semibold text-red-600">{errors.category}</p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Order</label>
-                <input type="number" className="mt-1 block w-full rounded border border-divider px-3 py-2" value={values.order} onChange={(e) => updateField('order', Number(e.target.value))} />
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Order
+                </label>
+                <input
+                  type="number"
+                  className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                  value={values.order}
+                  onChange={(e) => updateField('order', Number(e.target.value))}
+                />
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Image</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Image
+                </label>
                 <div className="mt-2">
-                  <input type="file" accept="image/*" onChange={(e) => updateField('image', e.target.files?.[0] ?? null)} />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => updateField('image', e.target.files?.[0] ?? null)}
+                  />
                 </div>
                 {item?.image && !values.image && (
                   <div className="mt-2 text-sm text-muted-foreground">Current: {item.image}</div>
@@ -251,91 +340,186 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Hero Title</label>
-                <input className="mt-1 block w-full rounded border border-divider px-3 py-2" value={values.heroTitle} onChange={(e) => updateField('heroTitle', e.target.value)} />
-                <label className="block mt-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Hero Subtitle</label>
-                <input className="mt-1 block w-full rounded border border-divider px-3 py-2" value={values.heroSubtitle} onChange={(e) => updateField('heroSubtitle', e.target.value)} />
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Hero Title
+                </label>
+                <input
+                  className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                  value={values.heroTitle}
+                  onChange={(e) => updateField('heroTitle', e.target.value)}
+                />
+                <label className="block mt-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Hero Subtitle
+                </label>
+                <input
+                  className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                  value={values.heroSubtitle}
+                  onChange={(e) => updateField('heroSubtitle', e.target.value)}
+                />
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Description (multiple lines)</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Description (multiple lines)
+                </label>
                 <div className="mt-2 space-y-2">
                   {(values.description || []).map((d: string, idx: number) => (
                     <div key={idx} className="flex gap-2">
-                      <input className="flex-1 rounded border border-divider px-3 py-2" value={d} onChange={(e) => setValues((cur: any) => ({ ...cur, description: cur.description.map((v: any, i: number) => (i === idx ? e.target.value : v)) }))} />
-                      <Button type="button" variant="outline" onClick={() => removeArrayItem('description', idx)}>Remove</Button>
+                      <input
+                        className="flex-1 rounded border border-divider px-3 py-2"
+                        value={d}
+                        onChange={(e) =>
+                          setValues((cur: any) => ({
+                            ...cur,
+                            description: cur.description.map((v: any, i: number) =>
+                              i === idx ? e.target.value : v
+                            ),
+                          }))
+                        }
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => removeArrayItem('description', idx)}
+                      >
+                        Remove
+                      </Button>
                     </div>
                   ))}
-                  <Button type="button" onClick={() => addArrayItem('description', '')}>Add line</Button>
+                  <Button type="button" onClick={() => addArrayItem('description', '')}>
+                    Add line
+                  </Button>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Technical Characteristics</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Technical Characteristics
+                </label>
                 <div className="mt-2 space-y-2">
                   {(values.technicalCharacteristics || []).map((d: string, idx: number) => (
                     <div key={idx} className="flex gap-2">
-                      <input className="flex-1 rounded border border-divider px-3 py-2" value={d} onChange={(e) => setValues((cur: any) => ({ ...cur, technicalCharacteristics: cur.technicalCharacteristics.map((v: any, i: number) => (i === idx ? e.target.value : v)) }))} />
-                      <Button type="button" variant="outline" onClick={() => removeArrayItem('technicalCharacteristics', idx)}>Remove</Button>
-                    </div>
-                  ))}
-                  <Button type="button" onClick={() => addArrayItem('technicalCharacteristics', '')}>Add characteristic</Button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Applications</label>
-                <div className="mt-2 space-y-2">
-                  {(values.applications || []).map((d: string, idx: number) => (
-                    <div key={idx} className="flex gap-2">
-                      <input className="flex-1 rounded border border-divider px-3 py-2" value={d} onChange={(e) => setValues((cur: any) => ({ ...cur, applications: cur.applications.map((v: any, i: number) => (i === idx ? e.target.value : v)) }))} />
-                      <Button type="button" variant="outline" onClick={() => removeArrayItem('applications', idx)}>Remove</Button>
-                    </div>
-                  ))}
-                  <Button type="button" onClick={() => addArrayItem('applications', '')}>Add application</Button>
-                </div>
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Specifications</label>
-                <div className="mt-2 space-y-4">
-                  {(Object.entries(values.specifications || {}) as [string, any][]).map(([key, value], idx) => (
-                    <div key={idx} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
                       <input
-                        className="rounded border border-divider px-3 py-2"
-                        placeholder="Key"
-                        value={key}
-                        onChange={(e) => {
-                          const nextKey = e.target.value;
-                          setValues((cur: any) => {
-                            const specs = { ...cur.specifications };
-                            delete specs[key];
-                            if (nextKey) specs[nextKey] = value;
-                            return { ...cur, specifications: specs };
-                          });
-                        }}
+                        className="flex-1 rounded border border-divider px-3 py-2"
+                        value={d}
+                        onChange={(e) =>
+                          setValues((cur: any) => ({
+                            ...cur,
+                            technicalCharacteristics: cur.technicalCharacteristics.map(
+                              (v: any, i: number) => (i === idx ? e.target.value : v)
+                            ),
+                          }))
+                        }
                       />
-                      <input
-                        className="rounded border border-divider px-3 py-2"
-                        placeholder="Value"
-                        value={value ?? ''}
-                        onChange={(e) => setValues((cur: any) => ({ ...cur, specifications: { ...cur.specifications, [key]: e.target.value } }))}
-                      />
-                      <Button type="button" variant="outline" onClick={() => setValues((cur: any) => {
-                        const specs = { ...cur.specifications };
-                        delete specs[key];
-                        return { ...cur, specifications: specs };
-                      })}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => removeArrayItem('technicalCharacteristics', idx)}
+                      >
                         Remove
                       </Button>
                     </div>
                   ))}
                   <Button
                     type="button"
-                    onClick={() => setValues((cur: any) => ({
-                      ...cur,
-                      specifications: { ...cur.specifications, '': '' },
-                    }))}
+                    onClick={() => addArrayItem('technicalCharacteristics', '')}
+                  >
+                    Add characteristic
+                  </Button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Applications
+                </label>
+                <div className="mt-2 space-y-2">
+                  {(values.applications || []).map((d: string, idx: number) => (
+                    <div key={idx} className="flex gap-2">
+                      <input
+                        className="flex-1 rounded border border-divider px-3 py-2"
+                        value={d}
+                        onChange={(e) =>
+                          setValues((cur: any) => ({
+                            ...cur,
+                            applications: cur.applications.map((v: any, i: number) =>
+                              i === idx ? e.target.value : v
+                            ),
+                          }))
+                        }
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => removeArrayItem('applications', idx)}
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  ))}
+                  <Button type="button" onClick={() => addArrayItem('applications', '')}>
+                    Add application
+                  </Button>
+                </div>
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Specifications
+                </label>
+                <div className="mt-2 space-y-4">
+                  {(Object.entries(values.specifications || {}) as [string, any][]).map(
+                    ([key, value], idx) => (
+                      <div key={idx} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+                        <input
+                          className="rounded border border-divider px-3 py-2"
+                          placeholder="Key"
+                          value={key}
+                          onChange={(e) => {
+                            const nextKey = e.target.value;
+                            setValues((cur: any) => {
+                              const specs = { ...cur.specifications };
+                              delete specs[key];
+                              if (nextKey) specs[nextKey] = value;
+                              return { ...cur, specifications: specs };
+                            });
+                          }}
+                        />
+                        <input
+                          className="rounded border border-divider px-3 py-2"
+                          placeholder="Value"
+                          value={value ?? ''}
+                          onChange={(e) =>
+                            setValues((cur: any) => ({
+                              ...cur,
+                              specifications: { ...cur.specifications, [key]: e.target.value },
+                            }))
+                          }
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() =>
+                            setValues((cur: any) => {
+                              const specs = { ...cur.specifications };
+                              delete specs[key];
+                              return { ...cur, specifications: specs };
+                            })
+                          }
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    )
+                  )}
+                  <Button
+                    type="button"
+                    onClick={() =>
+                      setValues((cur: any) => ({
+                        ...cur,
+                        specifications: { ...cur.specifications, '': '' },
+                      }))
+                    }
                   >
                     Add specification
                   </Button>
@@ -343,52 +527,163 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Downloads</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Downloads
+                </label>
                 <div className="mt-2 space-y-2">
                   {(values.downloads || []).map((d: any, idx: number) => (
                     <div key={idx} className="grid gap-2 md:grid-cols-3">
-                      <input className="rounded border border-divider px-3 py-2 md:col-span-1" placeholder="Label" value={d.label ?? ''} onChange={(e) => setValues((cur: any) => ({ ...cur, downloads: cur.downloads.map((v: any, i: number) => (i === idx ? { ...v, label: e.target.value } : v)) }))} />
-                      <input className="rounded border border-divider px-3 py-2 md:col-span-1" placeholder="URL" value={d.url ?? ''} onChange={(e) => setValues((cur: any) => ({ ...cur, downloads: cur.downloads.map((v: any, i: number) => (i === idx ? { ...v, url: e.target.value } : v)) }))} />
+                      <input
+                        className="rounded border border-divider px-3 py-2 md:col-span-1"
+                        placeholder="Label"
+                        value={d.label ?? ''}
+                        onChange={(e) =>
+                          setValues((cur: any) => ({
+                            ...cur,
+                            downloads: cur.downloads.map((v: any, i: number) =>
+                              i === idx ? { ...v, label: e.target.value } : v
+                            ),
+                          }))
+                        }
+                      />
+                      <input
+                        className="rounded border border-divider px-3 py-2 md:col-span-1"
+                        placeholder="URL"
+                        value={d.url ?? ''}
+                        onChange={(e) =>
+                          setValues((cur: any) => ({
+                            ...cur,
+                            downloads: cur.downloads.map((v: any, i: number) =>
+                              i === idx ? { ...v, url: e.target.value } : v
+                            ),
+                          }))
+                        }
+                      />
                       <div className="flex items-center gap-2">
-                        <Button type="button" variant="outline" onClick={() => setValues((cur: any) => ({ ...cur, downloads: cur.downloads.filter((_: any, i: number) => i !== idx) }))}>Remove</Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() =>
+                            setValues((cur: any) => ({
+                              ...cur,
+                              downloads: cur.downloads.filter((_: any, i: number) => i !== idx),
+                            }))
+                          }
+                        >
+                          Remove
+                        </Button>
                       </div>
                     </div>
                   ))}
-                  <Button type="button" onClick={() => setValues((cur: any) => ({ ...cur, downloads: [...(cur.downloads ?? []), { label: '', url: '' }] }))}>Add download</Button>
+                  <Button
+                    type="button"
+                    onClick={() =>
+                      setValues((cur: any) => ({
+                        ...cur,
+                        downloads: [...(cur.downloads ?? []), { label: '', url: '' }],
+                      }))
+                    }
+                  >
+                    Add download
+                  </Button>
                 </div>
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">SEO</label>
-                <input className="mt-2 block w-full rounded border border-divider px-3 py-2" placeholder="Meta title" value={values.seo?.metaTitle ?? ''} onChange={(e) => updateField('seo.metaTitle', e.target.value)} />
-                <textarea className="mt-2 block w-full rounded border border-divider px-3 py-2" placeholder="Meta description" value={values.seo?.metaDescription ?? ''} onChange={(e) => updateField('seo.metaDescription', e.target.value)} />
-                <label className="block mt-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Keywords</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  SEO
+                </label>
+                <input
+                  className="mt-2 block w-full rounded border border-divider px-3 py-2"
+                  placeholder="Meta title"
+                  value={values.seo?.metaTitle ?? ''}
+                  onChange={(e) => updateField('seo.metaTitle', e.target.value)}
+                />
+                <textarea
+                  className="mt-2 block w-full rounded border border-divider px-3 py-2"
+                  placeholder="Meta description"
+                  value={values.seo?.metaDescription ?? ''}
+                  onChange={(e) => updateField('seo.metaDescription', e.target.value)}
+                />
+                <label className="block mt-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Keywords
+                </label>
                 <div className="mt-2 space-y-2">
                   {(values.seo?.keywords || []).map((k: string, idx: number) => (
                     <div key={idx} className="flex gap-2">
-                      <input className="flex-1 rounded border border-divider px-3 py-2" value={k} onChange={(e) => setValues((cur: any) => ({ ...cur, seo: { ...cur.seo, keywords: cur.seo.keywords.map((v: any, i: number) => (i === idx ? e.target.value : v)) } }))} />
-                      <Button type="button" variant="outline" onClick={() => setValues((cur: any) => ({ ...cur, seo: { ...cur.seo, keywords: cur.seo.keywords.filter((_: any, i: number) => i !== idx) } }))}>Remove</Button>
+                      <input
+                        className="flex-1 rounded border border-divider px-3 py-2"
+                        value={k}
+                        onChange={(e) =>
+                          setValues((cur: any) => ({
+                            ...cur,
+                            seo: {
+                              ...cur.seo,
+                              keywords: cur.seo.keywords.map((v: any, i: number) =>
+                                i === idx ? e.target.value : v
+                              ),
+                            },
+                          }))
+                        }
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() =>
+                          setValues((cur: any) => ({
+                            ...cur,
+                            seo: {
+                              ...cur.seo,
+                              keywords: cur.seo.keywords.filter((_: any, i: number) => i !== idx),
+                            },
+                          }))
+                        }
+                      >
+                        Remove
+                      </Button>
                     </div>
                   ))}
-                  <Button type="button" onClick={() => setValues((cur: any) => ({ ...cur, seo: { ...cur.seo, keywords: [...(cur.seo?.keywords ?? []), ''] } }))}>Add keyword</Button>
+                  <Button
+                    type="button"
+                    onClick={() =>
+                      setValues((cur: any) => ({
+                        ...cur,
+                        seo: { ...cur.seo, keywords: [...(cur.seo?.keywords ?? []), ''] },
+                      }))
+                    }
+                  >
+                    Add keyword
+                  </Button>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Experience</label>
-                <select className="mt-1 block w-full rounded border border-divider px-3 py-2" value={values.experience ?? ''} onChange={(e) => updateField('experience', e.target.value)}>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Experience
+                </label>
+                <select
+                  className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                  value={values.experience ?? ''}
+                  onChange={(e) => updateField('experience', e.target.value)}
+                >
                   <option value="">(select)</option>
                   <option value="semi_finished">semi_finished</option>
                   <option value="machine_components">machine_components</option>
                 </select>
-                <p className="mt-1 text-xs text-muted-foreground">Choose the product experience for this subcategory.</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Choose the product experience for this subcategory.
+                </p>
               </div>
-
             </div>
 
             <div className="flex justify-end gap-3 border-t border-divider pt-4">
-              <Button type="button" variant="outline" onClick={() => navigate('/subcategories')}>Cancel</Button>
-              <Button type="submit" disabled={saving}><Save />{saving ? 'Saving...' : 'Save Subcategory'}</Button>
+              <Button type="button" variant="outline" onClick={() => navigate('/subcategories')}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={saving}>
+                <Save />
+                {saving ? 'Saving...' : 'Save Subcategory'}
+              </Button>
             </div>
           </form>
         </DashboardCard>

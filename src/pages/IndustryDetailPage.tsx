@@ -95,12 +95,12 @@ export default function IndustryDetailPage() {
               <dl className="grid gap-4">
                 <div>
                   <dt className="section-label">Meta Title</dt>
-                  <dd className="mt-1 text-sm text-charcoal-light">{item.seo?.metaTitle || '—'}</dd>
+                  <dd className="mt-1 text-sm text-charcoal-light">{item.seo?.metaTitle || '-'}</dd>
                 </div>
                 <div>
                   <dt className="section-label">Meta Description</dt>
                   <dd className="mt-1 text-sm text-charcoal-light">
-                    {item.seo?.metaDescription || '—'}
+                    {item.seo?.metaDescription || '-'}
                   </dd>
                 </div>
                 <div>
@@ -127,11 +127,11 @@ export default function IndustryDetailPage() {
               <dl className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <dt className="section-label">Created At</dt>
-                  <dd className="mt-1 text-sm text-charcoal-light">{item.createdAt || '—'}</dd>
+                  <dd className="mt-1 text-sm text-charcoal-light">{item.createdAt || '-'}</dd>
                 </div>
                 <div>
                   <dt className="section-label">Updated At</dt>
-                  <dd className="mt-1 text-sm text-charcoal-light">{item.updatedAt || '—'}</dd>
+                  <dd className="mt-1 text-sm text-charcoal-light">{item.updatedAt || '-'}</dd>
                 </div>
               </dl>
             </DashboardCard>

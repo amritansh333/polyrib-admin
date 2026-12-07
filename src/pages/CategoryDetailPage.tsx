@@ -69,16 +69,16 @@ export default function CategoryDetailPage() {
             <DashboardCard title="Category details" className="xl:col-span-2">
               <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
                 <DetailRow label="ID" value={item.id} />
-                <DetailRow label="Name" value={item.name || '—'} />
-                <DetailRow label="Slug" value={item.slug || '—'} />
-                <DetailRow label="Experience" value={item.experience || '—'} />
+                <DetailRow label="Name" value={item.name || '-'} />
+                <DetailRow label="Slug" value={item.slug || '-'} />
+                <DetailRow label="Experience" value={item.experience || '-'} />
                 <DetailRow
                   label="Order"
-                  value={item.order !== undefined ? String(item.order) : '—'}
+                  value={item.order !== undefined ? String(item.order) : '-'}
                 />
                 <DetailRow
                   label="Visible"
-                  value={item.isVisible === undefined ? '—' : String(item.isVisible)}
+                  value={item.isVisible === undefined ? '-' : String(item.isVisible)}
                 />
                 <DetailRow label="Created at" value={formatDate(item.createdAt)} />
                 <DetailRow label="Updated at" value={formatDate(item.updatedAt)} />
@@ -127,16 +127,16 @@ export default function CategoryDetailPage() {
                       className="rounded-3xl border border-divider bg-surface-raised p-4"
                     >
                       <p className="font-semibold text-charcoal">
-                        {typeof subCat === 'string' ? subCat : subCat?.name || '—'}
+                        {typeof subCat === 'string' ? subCat : subCat?.name || '-'}
                       </p>
                       {typeof subCat !== 'string' && (
                         <p className="mt-1 text-sm text-charcoal-light">
-                          Slug: {subCat?.slug || '—'}
+                          Slug: {subCat?.slug || '-'}
                         </p>
                       )}
                       {typeof subCat !== 'string' && (
                         <p className="mt-2 text-xs text-muted-foreground">
-                          ID: {subCat?.id || '—'}
+                          ID: {subCat?.id || '-'}
                         </p>
                       )}
                     </li>
@@ -165,8 +165,8 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
 }
 
 function formatDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }

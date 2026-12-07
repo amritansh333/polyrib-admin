@@ -16,11 +16,12 @@ import type { DataEntity } from '../types/admin';
 const ENQUIRY_STATUS_OPTIONS = [
   { label: 'New', value: 'New' },
   { label: 'Contacted', value: 'Contacted' },
-  { label: 'In Progress', value: 'In Progress' },
-  { label: 'Resolved', value: 'Resolved' },
+  { label: 'Quotation In Progress', value: 'Quotation In Progress' },
+  { label: 'Quotation Sent', value: 'Quotation Sent' },
+  { label: 'Converted', value: 'Converted' },
   { label: 'Closed', value: 'Closed' },
+  { label: 'Rejected', value: 'Rejected' },
 ];
-
 
 export default function EnquiryDetailPage() {
   const { id } = useParams();
@@ -98,11 +99,11 @@ export default function EnquiryDetailPage() {
               <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
                 <DetailRow
                   label="Full Name"
-                  value={displayItem.fullName || displayItem.name || '—'}
+                  value={displayItem.fullName || displayItem.name || '-'}
                 />
-                <DetailRow label="Company" value={displayItem.company || '—'} />
-                <DetailRow label="Email" value={displayItem.email || '—'} />
-                <DetailRow label="Phone" value={displayItem.phone || '—'} />
+                <DetailRow label="Company" value={displayItem.company || '-'} />
+                <DetailRow label="Email" value={displayItem.email || '-'} />
+                <DetailRow label="Phone" value={displayItem.phone || '-'} />
               </dl>
             </DashboardCard>
 
@@ -110,18 +111,22 @@ export default function EnquiryDetailPage() {
               <div className="space-y-4">
                 <div>
                   <p className="section-label">Product</p>
-                  <p className="mt-1 font-semibold text-charcoal">{displayItem.product || '—'}</p>
+                  <p className="mt-1 font-semibold text-charcoal">
+                    {displayItem.selectedProducts?.length
+                      ? displayItem.selectedProducts.join(' / ')
+                      : displayItem.product || '-'}
+                  </p>
                 </div>
                 <div>
                   <p className="section-label">Requirement</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-charcoal-light">
-                    {displayItem.requirement || '—'}
+                    {displayItem.requirement || '-'}
                   </p>
                 </div>
                 <div>
                   <p className="section-label">Notes</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-charcoal-light">
-                    {displayItem.notes || '—'}
+                    {displayItem.notes || '-'}
                   </p>
                 </div>
               </div>
@@ -185,9 +190,9 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
 }
 
 function formatDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleString('en-US', {
     month: 'short',
     day: 'numeric',

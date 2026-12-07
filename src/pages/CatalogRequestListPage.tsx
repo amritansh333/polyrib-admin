@@ -104,14 +104,14 @@ export default function CatalogRequestListPage() {
                 {collection.rows.map((row) => (
                   <tr key={row.id} className="hover:bg-surface-subtle">
                     <td className="max-w-[18rem] px-4 py-3 text-sm text-charcoal">
-                      {row.name || '—'}
+                      {row.name || '-'}
                     </td>
-                    <td className="px-4 py-3 text-sm text-charcoal-light">{row.phone || '—'}</td>
+                    <td className="px-4 py-3 text-sm text-charcoal-light">{row.phone || '-'}</td>
                     <td className="max-w-[18rem] px-4 py-3 text-sm text-charcoal-light truncate">
-                      {row.email || '—'}
+                      {row.email || '-'}
                     </td>
                     <td className="px-4 py-3 text-sm text-charcoal-light truncate">
-                      {(row as any).catalog_name || '—'}
+                      {(row as any).catalog_name || '-'}
                     </td>
                     <td className="px-4 py-3 text-sm text-charcoal-light">
                       {formatDate(row.createdAt || (row as any).created_at)}
@@ -152,7 +152,7 @@ export default function CatalogRequestListPage() {
 }
 
 function formatDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });

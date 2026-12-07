@@ -20,11 +20,13 @@ import { resources } from '../services/mockData';
 import type { DataEntity } from '../types/admin';
 
 const DRAWING_REQUEST_STATUS_OPTIONS = [
-  { label: 'New', value: 'NEW' },
-  { label: 'Under review', value: 'UNDER_REVIEW' },
-  { label: 'Quoted', value: 'QUOTED' },
-  { label: 'Completed', value: 'COMPLETED' },
-  { label: 'Rejected', value: 'REJECTED' },
+  { label: 'New', value: 'New' },
+  { label: 'Under Review', value: 'Under Review' },
+  { label: 'Technical Review', value: 'Technical Review' },
+  { label: 'Quotation Preparation', value: 'Quotation Preparation' },
+  { label: 'Quotation Sent', value: 'Quotation Sent' },
+  { label: 'Completed', value: 'Completed' },
+  { label: 'Rejected', value: 'Rejected' },
 ];
 
 export default function DrawingRequestListPage() {
@@ -213,15 +215,15 @@ export default function DrawingRequestListPage() {
                         />
                       </td>
                       <td className="max-w-[16rem] px-4 py-3 text-sm text-charcoal">
-                        {row.fullName || row.name || '—'}
+                        {row.fullName || row.name || '-'}
                       </td>
                       <td className="max-w-[16rem] px-4 py-3 text-sm text-charcoal-light truncate">
-                        {row.company || '—'}
+                        {row.company || '-'}
                       </td>
                       <td className="max-w-[18rem] px-4 py-3 text-sm text-charcoal-light truncate">
-                        {row.email || '—'}
+                        {row.email || '-'}
                       </td>
-                      <td className="px-4 py-3 text-sm text-charcoal-light">{row.phone || '—'}</td>
+                      <td className="px-4 py-3 text-sm text-charcoal-light">{row.phone || '-'}</td>
                       <td className="px-4 py-3">
                         <StatusBadge tone={statusTone(row.status)}>{row.status}</StatusBadge>
                       </td>
@@ -303,9 +305,9 @@ export default function DrawingRequestListPage() {
 }
 
 function formatDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 

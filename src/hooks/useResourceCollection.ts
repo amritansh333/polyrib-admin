@@ -44,7 +44,7 @@ export default function useResourceCollection(resourceKey: string) {
       if (data.page !== page) setPage(data.page);
     } catch (err: any) {
       if (err?.name === 'MissingBackendApiError' || err instanceof MissingBackendApiError) {
-        // Backend admin API for this resource is not implemented — show friendly message and empty state
+        // Backend admin API for this resource is not implemented - show friendly message and empty state
         setRows([]);
         setTotal(0);
         setTotalPages(1);

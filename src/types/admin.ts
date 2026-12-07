@@ -12,18 +12,35 @@ export type EntityStatus =
   | 'Contacted'
   | 'In Progress'
   | 'Resolved'
+  | 'Quotation In Progress'
+  | 'Quotation Sent'
+  | 'Converted'
+  | 'Under Review'
+  | 'Technical Review'
+  | 'Quotation Preparation'
+  | 'Quotation Sent'
   | 'UNDER_REVIEW'
   | 'QUOTED'
   | 'COMPLETED'
   | 'REJECTED';
 
 export type DrawingRequestFile = {
-  originalName: string;
-  storedName: string;
-  mimeType: string;
-  extension: string;
-  size: number;
-  relativePath: string;
+  fileId?: string;
+  originalName?: string;
+  originalFilename?: string;
+  storedName?: string;
+  storedFilename?: string;
+  mimeType?: string;
+  detectedMimeType?: string;
+  extension?: string;
+  size?: number;
+  fileSize?: number;
+  relativePath?: string;
+  validationStatus?: 'Validated' | 'Pending' | 'Rejected' | 'Scanning' | 'Failed' | 'Validation pending';
+  scanStatus?: 'Clean' | 'Pending' | 'Rejected' | 'Scanning' | 'Failed';
+  storageProvider?: 'cloudinary';
+  previewAvailable?: boolean;
+  canDownload?: boolean;
 };
 
 export type DataEntity = {
@@ -116,6 +133,7 @@ export type DataEntity = {
   }>;
 
   product?: string;
+  selectedProducts?: string[];
 
   requirement?: string;
 

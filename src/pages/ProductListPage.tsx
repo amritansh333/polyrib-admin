@@ -48,7 +48,7 @@ export default function ProductListPage() {
         </div>
       ),
     },
-    { key: 'slug', header: 'Slug', sortable: true, render: (row) => row.slug ?? '—' },
+    { key: 'slug', header: 'Slug', sortable: true, render: (row) => row.slug ?? '-' },
     {
       key: 'category',
       header: 'Category',
@@ -66,7 +66,7 @@ export default function ProductListPage() {
       key: 'material',
       header: 'Material',
       sortable: true,
-      render: (row) => row.material || '—',
+      render: (row) => row.material || '-',
     },
     {
       key: 'status',
@@ -78,7 +78,7 @@ export default function ProductListPage() {
       key: 'order',
       header: 'Order',
       sortable: true,
-      render: (row) => (row.order !== undefined ? String(row.order) : '—'),
+      render: (row) => (row.order !== undefined ? String(row.order) : '-'),
     },
     {
       key: 'createdAt',
@@ -159,18 +159,18 @@ export default function ProductListPage() {
 }
 
 function renderReference(value: unknown) {
-  if (!value) return '—';
+  if (!value) return '-';
   if (typeof value === 'string') return value;
   if (typeof value === 'object' && value !== null) {
     const ref = value as { name?: string; slug?: string; id?: string; _id?: string };
-    return ref.name ?? ref.slug ?? String(ref.id ?? ref._id ?? '—');
+    return ref.name ?? ref.slug ?? String(ref.id ?? ref._id ?? '-');
   }
   return String(value);
 }
 
 function formatDate(value?: string) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
