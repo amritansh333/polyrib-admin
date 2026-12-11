@@ -216,15 +216,9 @@ function createId(resourceKey: string) {
 
 function restoreStatus(resourceKey: string): DataEntity['status'] {
   if (
-    [
-      'brands',
-      'media-library',
-      'leads',
-      'users',
-      'roles',
-      'system-logs',
-      'support',
-    ].includes(resourceKey)
+    ['brands', 'media-library', 'leads', 'users', 'roles', 'system-logs', 'support'].includes(
+      resourceKey
+    )
   ) {
     return 'Active';
   }

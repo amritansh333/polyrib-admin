@@ -16,7 +16,7 @@ export default function NewsEventListPage() {
         const data = await listAdminNewsEvents({ page: 1, limit: 100 });
         if (!mounted) return;
         // data may be { items, meta } or raw rows depending on backend shape
-        const rows = Array.isArray(data.items ? data.items : data) ? (data.items || data) : [];
+        const rows = Array.isArray(data.items ? data.items : data) ? data.items || data : [];
         setItems(rows);
       } catch (err) {
         console.error(err);
@@ -25,7 +25,9 @@ export default function NewsEventListPage() {
       }
     }
     void load();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return (
@@ -33,7 +35,9 @@ export default function NewsEventListPage() {
       <PageHeader eyebrow="Website Content" title="News & Events" />
 
       <div className="mb-6">
-        <Link to="/news-events/new" className="btn">New Item</Link>
+        <Link to="/news-events/new" className="btn">
+          New Item
+        </Link>
       </div>
 
       <div>
@@ -45,7 +49,9 @@ export default function NewsEventListPage() {
               <div className="flex justify-between">
                 <div>
                   <h3 className="font-semibold">{it.title || it.name}</h3>
-                  <p className="text-sm text-muted-foreground">{it.type} • {it.status}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {it.type} • {it.status}
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Link to={`/news-events/${it._id || it.id}`}>View</Link>

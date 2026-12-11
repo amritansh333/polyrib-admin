@@ -55,7 +55,6 @@ export type BackendEntityDto = {
   size?: string;
   downloads?: number | BackendDownloadDto[];
   image?: string | null;
-  pdfUrl?: string;
   order?: number;
   experience?: string;
   keyFeatures?: string[];

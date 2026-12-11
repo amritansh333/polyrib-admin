@@ -276,7 +276,10 @@ function toReferenceList(values: Array<string | BackendReferenceDto> | undefined
 }
 
 function normalizeFileValidationStatus(value: unknown): DrawingRequestFile['validationStatus'] {
-  const normalized = String(value ?? '').trim().toLowerCase().replace(/[_-]+/g, ' ');
+  const normalized = String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]+/g, ' ');
   if (normalized === 'validated' || normalized === 'clean') return 'Validated';
   if (normalized === 'rejected') return 'Rejected';
   if (normalized === 'scanning') return 'Scanning';

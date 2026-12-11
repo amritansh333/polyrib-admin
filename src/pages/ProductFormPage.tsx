@@ -13,7 +13,8 @@ import { useToast } from '../providers/ToastProvider';
 import { uploadService } from '../services/uploadService';
 import { resources } from '../services/mockData';
 import type { DataEntity } from '../types/admin';
-import ProductBrochureManager from '../components/products/brochure/ProductBrochureManager';
+import { brochureApi } from '../features/brochures/services/brochureApi';
+import type { Brochure } from '../features/brochures/types/brochure';
 
 const EXPERIENCE_OPTIONS = [
   { label: 'Semi Finished', value: 'semi_finished' },
@@ -27,13 +28,17 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
   const repository = useRepository();
   const config = resources.find((r) => r.key === 'products');
 
-  const { item, loading, error, save } = useResourceItem('products', mode === 'edit' ? id : undefined);
+  const { item, loading, error, save } = useResourceItem(
+    'products',
+    mode === 'edit' ? id : undefined
+  );
   const itemAny = item as any;
   const [categories, setCategories] = React.useState<Array<{ id: string; name: string }>>([]);
   const [subcategories, setSubcategories] = React.useState<Array<{ id: string; name: string }>>([]);
   const [brands, setBrands] = React.useState<Array<{ id: string; name: string }>>([]);
   const [materials, setMaterials] = React.useState<Array<{ id: string; name: string }>>([]);
   const [industries, setIndustries] = React.useState<Array<{ id: string; name: string }>>([]);
+  const [brochures, setBrochures] = React.useState<Brochure[]>([]);
   const [values, setValues] = React.useState<any>({
     name: '',
     slug: '',
@@ -45,7 +50,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
     experience: '',
     order: 99,
     path: '',
-    pdfUrl: '',
+    brochureId: null as string | null,
     isVisible: true,
     image: null,
     description: [] as string[],
@@ -61,30 +66,53 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
   React.useEffect(() => {
     async function loadOptions() {
       try {
-        const [categoryResult, subcategoryResult, brandResult, materialResult, industryResult] =
-          await Promise.all([
-            repository.list('categories', { pageSize: 200 }),
-            repository.list('subcategories', { pageSize: 200 }),
-            repository.list('brands', { pageSize: 200 }),
-            repository.list('materials', { pageSize: 200 }),
-            repository.list('industries', { pageSize: 200 }),
-          ]);
+        const [
+          categoryResult,
+          subcategoryResult,
+          brandResult,
+          materialResult,
+          industryResult,
+          brochureResult,
+        ] = await Promise.all([
+          repository.list('categories', { pageSize: 200 }),
+          repository.list('subcategories', { pageSize: 200 }),
+          repository.list('brands', { pageSize: 200 }),
+          repository.list('materials', { pageSize: 200 }),
+          repository.list('industries', { pageSize: 200 }),
+          brochureApi.list({ active: true, limit: 200 }),
+        ]);
 
         setCategories(
-          categoryResult.rows.map((entry) => ({ id: entry.id, name: entry.name || entry.slug || entry.id }))
+          categoryResult.rows.map((entry) => ({
+            id: entry.id,
+            name: entry.name || entry.slug || entry.id,
+          }))
         );
         setSubcategories(
-          subcategoryResult.rows.map((entry) => ({ id: entry.id, name: entry.name || entry.slug || entry.id }))
+          subcategoryResult.rows.map((entry) => ({
+            id: entry.id,
+            name: entry.name || entry.slug || entry.id,
+          }))
         );
         setBrands(
-          brandResult.rows.map((entry) => ({ id: entry.id, name: entry.name || entry.slug || entry.id }))
+          brandResult.rows.map((entry) => ({
+            id: entry.id,
+            name: entry.name || entry.slug || entry.id,
+          }))
         );
         setMaterials(
-          materialResult.rows.map((entry) => ({ id: entry.id, name: entry.name || entry.slug || entry.id }))
+          materialResult.rows.map((entry) => ({
+            id: entry.id,
+            name: entry.name || entry.slug || entry.id,
+          }))
         );
         setIndustries(
-          industryResult.rows.map((entry) => ({ id: entry.id, name: entry.name || entry.slug || entry.id }))
+          industryResult.rows.map((entry) => ({
+            id: entry.id,
+            name: entry.name || entry.slug || entry.id,
+          }))
         );
+        setBrochures(Array.isArray(brochureResult) ? brochureResult : []);
       } catch {
         // ignore option load failures
       }
@@ -104,15 +132,19 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
       subCategory: itemAny?.subCategoryId ?? normalizeReferenceId(itemAny?.subCategory) ?? '',
       brand: itemAny?.brandId ?? normalizeReferenceId(itemAny?.brand) ?? '',
       materials: Array.isArray(itemAny?.materials)
-        ? itemAny.materials.map((material: unknown) => normalizeReferenceId(material)).filter(Boolean)
+        ? itemAny.materials
+            .map((material: unknown) => normalizeReferenceId(material))
+            .filter(Boolean)
         : [],
       industries: Array.isArray(itemAny?.industries)
-        ? itemAny.industries.map((industry: unknown) => normalizeReferenceId(industry)).filter(Boolean)
+        ? itemAny.industries
+            .map((industry: unknown) => normalizeReferenceId(industry))
+            .filter(Boolean)
         : [],
       experience: itemAny?.experience ?? '',
       order: itemAny?.order ?? 99,
       path: itemAny?.path ?? '',
-      pdfUrl: itemAny?.pdfUrl ?? '',
+      brochureId: itemAny?.brochureId ?? null,
       isVisible: itemAny?.isVisible ?? true,
       image: null,
       description: Array.isArray(itemAny?.description)
@@ -214,20 +246,16 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
         category: values.category || undefined,
         subCategory: values.subCategory || undefined,
         brand: values.brand || undefined,
-        materials: Array.isArray(values.materials)
-          ? values.materials.filter(Boolean)
-          : undefined,
+        materials: Array.isArray(values.materials) ? values.materials.filter(Boolean) : undefined,
         industries: Array.isArray(values.industries)
           ? values.industries.filter(Boolean)
           : undefined,
         experience: values.experience || undefined,
         order: Number(values.order ?? 99),
         path: values.path ? String(values.path) : undefined,
-        pdfUrl: values.pdfUrl ? String(values.pdfUrl) : undefined,
+        brochureId: values.brochureId || null,
         isVisible: Boolean(values.isVisible),
-        description: Array.isArray(values.description)
-          ? values.description
-          : [],
+        description: Array.isArray(values.description) ? values.description : [],
         keyFeatures: Array.isArray(values.keyFeatures) ? values.keyFeatures : [],
         applications: Array.isArray(values.applications) ? values.applications : [],
         specifications: cleanedSpecifications,
@@ -288,7 +316,10 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
           meta={<div />}
         />
         <PageContainer>
-          <EmptyState title="Product unavailable" description={error ?? 'This product cannot be edited.'} />
+          <EmptyState
+            title="Product unavailable"
+            description={error ?? 'This product cannot be edited.'}
+          />
         </PageContainer>
       </>
     );
@@ -303,7 +334,10 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
         breadcrumbs={[
           { to: '/dashboard', label: 'Admin' },
           { to: '/products', label: 'Products' },
-          { to: mode === 'create' ? '/products/new' : `/products/${id}/edit`, label: mode === 'create' ? 'New' : 'Edit' },
+          {
+            to: mode === 'create' ? '/products/new' : `/products/${id}/edit`,
+            label: mode === 'create' ? 'New' : 'Edit',
+          },
         ]}
         meta={<div />}
       />
@@ -313,27 +347,37 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
           <form onSubmit={submit} className="space-y-6">
             <div className="grid gap-5 md:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Name</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Name
+                </label>
                 <input
                   className="mt-1 block w-full rounded border border-divider px-3 py-2"
                   value={values.name}
                   onChange={(e) => updateField('name', e.target.value)}
                 />
-                {errors.name && <p className="mt-1 text-xs font-semibold text-red-600">{errors.name}</p>}
+                {errors.name && (
+                  <p className="mt-1 text-xs font-semibold text-red-600">{errors.name}</p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Slug</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Slug
+                </label>
                 <input
                   className="mt-1 block w-full rounded border border-divider px-3 py-2"
                   value={values.slug}
                   onChange={(e) => updateField('slug', e.target.value)}
                 />
-                {errors.slug && <p className="mt-1 text-xs font-semibold text-red-600">{errors.slug}</p>}
+                {errors.slug && (
+                  <p className="mt-1 text-xs font-semibold text-red-600">{errors.slug}</p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Category</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Category
+                </label>
                 <select
                   className="mt-1 block w-full rounded border border-divider bg-white px-3 py-2"
                   value={values.category}
@@ -349,7 +393,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Subcategory</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Subcategory
+                </label>
                 <select
                   className="mt-1 block w-full rounded border border-divider bg-white px-3 py-2"
                   value={values.subCategory}
@@ -365,7 +411,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Brand</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Brand
+                </label>
                 <select
                   className="mt-1 block w-full rounded border border-divider bg-white px-3 py-2"
                   value={values.brand}
@@ -381,7 +429,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Experience</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Experience
+                </label>
                 <select
                   className="mt-1 block w-full rounded border border-divider bg-white px-3 py-2"
                   value={values.experience}
@@ -397,7 +447,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Order</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Order
+                </label>
                 <input
                   type="number"
                   className="mt-1 block w-full rounded border border-divider px-3 py-2"
@@ -407,7 +459,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Path</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Path
+                </label>
                 <input
                   className="mt-1 block w-full rounded border border-divider px-3 py-2"
                   value={values.path}
@@ -416,16 +470,27 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">PDF URL</label>
-                <input
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Brochure
+                </label>
+                <select
                   className="mt-1 block w-full rounded border border-divider px-3 py-2"
-                  value={values.pdfUrl}
-                  onChange={(e) => updateField('pdfUrl', e.target.value)}
-                />
+                  value={values.brochureId || ''}
+                  onChange={(event) => updateField('brochureId', event.target.value || null)}
+                >
+                  <option value="">No brochure</option>
+                  {brochures.map((brochure) => (
+                    <option key={brochure.id} value={brochure.id}>
+                      {brochure.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Primary Image</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Primary Image
+                </label>
                 <input
                   type="file"
                   accept="image/*"
@@ -438,7 +503,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Visibility</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Visibility
+                </label>
                 <div className="mt-2 flex items-center gap-3">
                   <button
                     type="button"
@@ -458,7 +525,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Materials</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Materials
+                </label>
                 <div className="mt-2 space-y-2">
                   <select
                     value=""
@@ -479,9 +548,18 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                     {(values.materials || []).map((materialId: string) => {
                       const material = materials.find((entry) => entry.id === materialId);
                       return (
-                        <span key={materialId} className="inline-flex items-center gap-2 rounded-full border border-divider bg-surface-subtle px-3 py-1 text-xs">
+                        <span
+                          key={materialId}
+                          className="inline-flex items-center gap-2 rounded-full border border-divider bg-surface-subtle px-3 py-1 text-xs"
+                        >
                           {material?.name ?? materialId}
-                          <button type="button" onClick={() => toggleMaterial(materialId)} className="text-red-600">×</button>
+                          <button
+                            type="button"
+                            onClick={() => toggleMaterial(materialId)}
+                            className="text-red-600"
+                          >
+                            ×
+                          </button>
                         </span>
                       );
                     })}
@@ -490,7 +568,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Industries</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Industries
+                </label>
                 <div className="mt-2 space-y-2">
                   <select
                     value=""
@@ -511,9 +591,18 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                     {(values.industries || []).map((industryId: string) => {
                       const industry = industries.find((entry) => entry.id === industryId);
                       return (
-                        <span key={industryId} className="inline-flex items-center gap-2 rounded-full border border-divider bg-surface-subtle px-3 py-1 text-xs">
+                        <span
+                          key={industryId}
+                          className="inline-flex items-center gap-2 rounded-full border border-divider bg-surface-subtle px-3 py-1 text-xs"
+                        >
                           {industry?.name ?? industryId}
-                          <button type="button" onClick={() => toggleIndustry(industryId)} className="text-red-600">×</button>
+                          <button
+                            type="button"
+                            onClick={() => toggleIndustry(industryId)}
+                            className="text-red-600"
+                          >
+                            ×
+                          </button>
                         </span>
                       );
                     })}
@@ -522,7 +611,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Description</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Description
+                </label>
                 <div className="mt-2 space-y-2">
                   {(values.description || []).map((value: string, index: number) => (
                     <div key={index} className="flex gap-2">
@@ -532,11 +623,17 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                         onChange={(e) =>
                           setValues((cur: any) => ({
                             ...cur,
-                            description: cur.description.map((item: any, idx: number) => (idx === index ? e.target.value : item)),
+                            description: cur.description.map((item: any, idx: number) =>
+                              idx === index ? e.target.value : item
+                            ),
                           }))
                         }
                       />
-                      <Button type="button" variant="outline" onClick={() => removeArrayItem('description', index)}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => removeArrayItem('description', index)}
+                      >
                         Remove
                       </Button>
                     </div>
@@ -548,7 +645,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Key Features</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Key Features
+                </label>
                 <div className="mt-2 space-y-2">
                   {(values.keyFeatures || []).map((value: string, index: number) => (
                     <div key={index} className="flex gap-2">
@@ -558,11 +657,17 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                         onChange={(e) =>
                           setValues((cur: any) => ({
                             ...cur,
-                            keyFeatures: cur.keyFeatures.map((item: any, idx: number) => (idx === index ? e.target.value : item)),
+                            keyFeatures: cur.keyFeatures.map((item: any, idx: number) =>
+                              idx === index ? e.target.value : item
+                            ),
                           }))
                         }
                       />
-                      <Button type="button" variant="outline" onClick={() => removeArrayItem('keyFeatures', index)}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => removeArrayItem('keyFeatures', index)}
+                      >
                         Remove
                       </Button>
                     </div>
@@ -574,7 +679,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Applications</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Applications
+                </label>
                 <div className="mt-2 space-y-2">
                   {(values.applications || []).map((value: string, index: number) => (
                     <div key={index} className="flex gap-2">
@@ -584,11 +691,17 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                         onChange={(e) =>
                           setValues((cur: any) => ({
                             ...cur,
-                            applications: cur.applications.map((item: any, idx: number) => (idx === index ? e.target.value : item)),
+                            applications: cur.applications.map((item: any, idx: number) =>
+                              idx === index ? e.target.value : item
+                            ),
                           }))
                         }
                       />
-                      <Button type="button" variant="outline" onClick={() => removeArrayItem('applications', index)}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => removeArrayItem('applications', index)}
+                      >
                         Remove
                       </Button>
                     </div>
@@ -600,56 +713,62 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Specifications</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Specifications
+                </label>
                 <div className="mt-2 space-y-3">
-                  {Object.entries(values.specifications || {}).map(([key, value]: [string, any], index: number) => (
-                    <div key={index} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
-                      <input
-                        className="rounded border border-divider px-3 py-2"
-                        placeholder="Key"
-                        value={key}
-                        onChange={(e) => {
-                          const nextKey = e.target.value;
-                          setValues((cur: any) => {
-                            const specs = { ...cur.specifications };
-                            delete specs[key];
-                            if (nextKey) specs[nextKey] = value;
-                            return { ...cur, specifications: specs };
-                          });
-                        }}
-                      />
-                      <input
-                        className="rounded border border-divider px-3 py-2"
-                        placeholder="Value"
-                        value={value ?? ''}
-                        onChange={(e) =>
-                          setValues((cur: any) => ({
-                            ...cur,
-                            specifications: { ...cur.specifications, [key]: e.target.value },
-                          }))
-                        }
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() =>
-                          setValues((cur: any) => {
-                            const specs = { ...cur.specifications };
-                            delete specs[key];
-                            return { ...cur, specifications: specs };
-                          })
-                        }
-                      >
-                        Remove
-                      </Button>
-                    </div>
-                  ))}
+                  {Object.entries(values.specifications || {}).map(
+                    ([key, value]: [string, any], index: number) => (
+                      <div key={index} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+                        <input
+                          className="rounded border border-divider px-3 py-2"
+                          placeholder="Key"
+                          value={key}
+                          onChange={(e) => {
+                            const nextKey = e.target.value;
+                            setValues((cur: any) => {
+                              const specs = { ...cur.specifications };
+                              delete specs[key];
+                              if (nextKey) specs[nextKey] = value;
+                              return { ...cur, specifications: specs };
+                            });
+                          }}
+                        />
+                        <input
+                          className="rounded border border-divider px-3 py-2"
+                          placeholder="Value"
+                          value={value ?? ''}
+                          onChange={(e) =>
+                            setValues((cur: any) => ({
+                              ...cur,
+                              specifications: { ...cur.specifications, [key]: e.target.value },
+                            }))
+                          }
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() =>
+                            setValues((cur: any) => {
+                              const specs = { ...cur.specifications };
+                              delete specs[key];
+                              return { ...cur, specifications: specs };
+                            })
+                          }
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    )
+                  )}
                   <Button
                     type="button"
-                    onClick={() => setValues((cur: any) => ({
-                      ...cur,
-                      specifications: { ...cur.specifications, '': '' },
-                    }))}
+                    onClick={() =>
+                      setValues((cur: any) => ({
+                        ...cur,
+                        specifications: { ...cur.specifications, '': '' },
+                      }))
+                    }
                   >
                     Add specification
                   </Button>
@@ -657,7 +776,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">Downloads</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Downloads
+                </label>
                 <div className="mt-2 space-y-3">
                   {(values.downloads || []).map((download: any, index: number) => (
                     <div key={index} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
@@ -711,7 +832,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">SEO</label>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  SEO
+                </label>
                 <input
                   className="mt-2 block w-full rounded border border-divider px-3 py-2"
                   placeholder="Meta title"
@@ -724,7 +847,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   value={values.seo?.metaDescription ?? ''}
                   onChange={(e) => updateField('seo.metaDescription', e.target.value)}
                 />
-                <label className="block mt-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Keywords</label>
+                <label className="block mt-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Keywords
+                </label>
                 <div className="mt-2 space-y-2">
                   {(values.seo?.keywords || []).map((keyword: string, index: number) => (
                     <div key={index} className="flex gap-2">
@@ -751,7 +876,9 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                             ...cur,
                             seo: {
                               ...cur.seo,
-                              keywords: cur.seo.keywords.filter((_: string, idx: number) => idx !== index),
+                              keywords: cur.seo.keywords.filter(
+                                (_: string, idx: number) => idx !== index
+                              ),
                             },
                           }))
                         }
@@ -789,17 +916,6 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
             </div>
           </form>
         </DashboardCard>
-        {mode === 'edit' && id && (
-          <div className="mt-6">
-            <DashboardCard title="Product Brochure" description="Secure PDF brochure management">
-              <ProductBrochureManager
-                productId={id}
-                productName={values.name || item?.name || 'Product'}
-                productSlug={values.slug || item?.slug || ''}
-              />
-            </DashboardCard>
-          </div>
-        )}
       </PageContainer>
     </>
   );

@@ -3,7 +3,11 @@ import clsx from 'clsx';
 
 type ToastTone = 'success' | 'error' | 'info';
 type Toast = { id: string; message: string; tone: ToastTone };
-const ToastContext = createContext({ push: (_m: string, _tone?: ToastTone) => {}, success: (_m: string) => {}, danger: (_m: string) => {} } as {
+const ToastContext = createContext({
+  push: (_m: string, _tone?: ToastTone) => {},
+  success: (_m: string) => {},
+  danger: (_m: string) => {},
+} as {
   push: (message: string, tone?: ToastTone) => void;
   success: (message: string) => void;
   danger: (message: string) => void;
@@ -25,8 +29,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     <ToastContext.Provider
       value={{
         push,
-        success: (message) => push(message, "success"),
-        danger: (message) => push(message, "error"),
+        success: (message) => push(message, 'success'),
+        danger: (message) => push(message, 'error'),
       }}
     >
       {children}

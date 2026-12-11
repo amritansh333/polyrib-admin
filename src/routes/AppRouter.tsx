@@ -48,6 +48,7 @@ import SubcategoryListPage from '../pages/SubcategoryListPage';
 import SubcategoryDetailPage from '../pages/SubcategoryDetailPage';
 import SubcategoryFormPage from '../pages/SubcategoryFormPage';
 import ManufacturingCapabilitiesListPage from '../pages/ManufacturingCapabilitiesListPage';
+import BrochuresPage from '../features/brochures/pages/BrochuresPage';
 import ManufacturingCapabilityFormPage from '../pages/ManufacturingCapabilityFormPage';
 import { resources } from '../services/mockData';
 import type { ResourceConfig } from '../types/admin';
@@ -62,9 +63,19 @@ export default function AppRouter() {
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
       <Route path="/dashboard" element={withAdmin(<HomePage />)} />
-      <Route path="/manufacturing-capabilities" element={withAdmin(<ManufacturingCapabilitiesListPage />)} />
-      <Route path="/manufacturing-capabilities/new" element={withAdmin(<ManufacturingCapabilityFormPage mode="create" />)} />
-      <Route path="/manufacturing-capabilities/:id/edit" element={withAdmin(<ManufacturingCapabilityFormPage mode="edit" />)} />
+      <Route path="/brochures" element={withAdmin(<BrochuresPage />)} />
+      <Route
+        path="/manufacturing-capabilities"
+        element={withAdmin(<ManufacturingCapabilitiesListPage />)}
+      />
+      <Route
+        path="/manufacturing-capabilities/new"
+        element={withAdmin(<ManufacturingCapabilityFormPage mode="create" />)}
+      />
+      <Route
+        path="/manufacturing-capabilities/:id/edit"
+        element={withAdmin(<ManufacturingCapabilityFormPage mode="edit" />)}
+      />
       <Route path="/catalogrequests" element={withAdmin(<CatalogRequestListPage />)} />
       <Route
         key="/catalogrequests/new"
@@ -112,7 +123,6 @@ function resourceRoutes(config: ResourceConfig) {
       />,
     ];
   }
-
 
   if (config.key === 'industries') {
     return [
@@ -256,19 +266,47 @@ function resourceRoutes(config: ResourceConfig) {
 
   if (config.key === 'products') {
     return [
-      <Route key={config.basePath} path={config.basePath} element={withAdmin(<ProductListPage />)} />,
-      <Route key="/products/new" path="/products/new" element={withAdmin(<ProductFormPage mode="create" />)} />,
+      <Route
+        key={config.basePath}
+        path={config.basePath}
+        element={withAdmin(<ProductListPage />)}
+      />,
+      <Route
+        key="/products/new"
+        path="/products/new"
+        element={withAdmin(<ProductFormPage mode="create" />)}
+      />,
       <Route key="/products/:id" path="/products/:id" element={withAdmin(<ProductDetailPage />)} />,
-      <Route key="/products/:id/edit" path="/products/:id/edit" element={withAdmin(<ProductFormPage mode="edit" />)} />,
+      <Route
+        key="/products/:id/edit"
+        path="/products/:id/edit"
+        element={withAdmin(<ProductFormPage mode="edit" />)}
+      />,
     ];
   }
 
   if (config.key === 'subcategories') {
     return [
-      <Route key={config.basePath} path={config.basePath} element={withAdmin(<SubcategoryListPage />)} />,
-      <Route key="/subcategories/new" path="/subcategories/new" element={withAdmin(<SubcategoryFormPage mode="create" />)} />,
-      <Route key="/subcategories/:id" path="/subcategories/:id" element={withAdmin(<SubcategoryDetailPage />)} />,
-      <Route key="/subcategories/:id/edit" path="/subcategories/:id/edit" element={withAdmin(<SubcategoryFormPage mode="edit" />)} />,
+      <Route
+        key={config.basePath}
+        path={config.basePath}
+        element={withAdmin(<SubcategoryListPage />)}
+      />,
+      <Route
+        key="/subcategories/new"
+        path="/subcategories/new"
+        element={withAdmin(<SubcategoryFormPage mode="create" />)}
+      />,
+      <Route
+        key="/subcategories/:id"
+        path="/subcategories/:id"
+        element={withAdmin(<SubcategoryDetailPage />)}
+      />,
+      <Route
+        key="/subcategories/:id/edit"
+        path="/subcategories/:id/edit"
+        element={withAdmin(<SubcategoryFormPage mode="edit" />)}
+      />,
     ];
   }
 

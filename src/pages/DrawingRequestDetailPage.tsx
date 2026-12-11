@@ -105,7 +105,8 @@ function FileCard({ file, requestId }: { file: DrawingRequestFile; requestId: st
   const validationStatus = normalizeValidationStatus(file.validationStatus ?? file.scanStatus);
   const isAvailable = validationStatus === 'Validated';
   const extension = (file.extension || originalName?.split('.').pop() || '').toUpperCase();
-  const isImage = mimeType?.startsWith('image/') || ['jpg', 'jpeg', 'png'].includes(extension.toLowerCase());
+  const isImage =
+    mimeType?.startsWith('image/') || ['jpg', 'jpeg', 'png'].includes(extension.toLowerCase());
   const isPdf = mimeType === 'application/pdf' || extension === 'PDF';
   const [thumbnailUrl, setThumbnailUrl] = React.useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
@@ -118,7 +119,9 @@ function FileCard({ file, requestId }: { file: DrawingRequestFile; requestId: st
     let objectUrl = '';
     let active = true;
     void api
-      .get(`/admin/drawing-requests/${requestId}/files/${file.fileId}/preview`, { responseType: 'blob' })
+      .get(`/admin/drawing-requests/${requestId}/files/${file.fileId}/preview`, {
+        responseType: 'blob',
+      })
       .then((response) => {
         if (!active) return;
         objectUrl = URL.createObjectURL(response.data);
@@ -177,9 +180,12 @@ function FileCard({ file, requestId }: { file: DrawingRequestFile; requestId: st
     }
   };
 
-  React.useEffect(() => () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-  }, [previewUrl]);
+  React.useEffect(
+    () => () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    },
+    [previewUrl]
+  );
 
   return (
     <>
@@ -224,7 +230,11 @@ function FileCard({ file, requestId }: { file: DrawingRequestFile; requestId: st
                 disabled={!isAvailable || actionLoading}
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-divider px-4 py-2 text-sm font-semibold text-charcoal transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
+                {actionLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
                 {isPdf ? 'View PDF' : 'View Preview'}
               </button>
               <button
@@ -242,20 +252,37 @@ function FileCard({ file, requestId }: { file: DrawingRequestFile; requestId: st
       </div>
 
       {previewOpen && previewUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/70 p-3 sm:p-6" role="dialog" aria-modal="true">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/70 p-3 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+        >
           <div className="flex h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-divider bg-surface-raised shadow-card-hover">
             <div className="flex items-center justify-between border-b border-divider px-4 py-3">
               <p className="min-w-0 truncate text-sm font-semibold text-charcoal">{originalName}</p>
-              <button type="button" onClick={() => setPreviewOpen(false)} className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-divider" aria-label="Close preview">
+              <button
+                type="button"
+                onClick={() => setPreviewOpen(false)}
+                className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-divider"
+                aria-label="Close preview"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="min-h-0 flex-1 bg-surface-subtle">
               {isPdf ? (
-                <iframe src={previewUrl} title={`Preview ${originalName}`} className="h-full w-full border-0" />
+                <iframe
+                  src={previewUrl}
+                  title={`Preview ${originalName}`}
+                  className="h-full w-full border-0"
+                />
               ) : (
                 <div className="flex h-full items-center justify-center p-4">
-                  <img src={previewUrl} alt={originalName} className="max-h-full max-w-full object-contain" />
+                  <img
+                    src={previewUrl}
+                    alt={originalName}
+                    className="max-h-full max-w-full object-contain"
+                  />
                 </div>
               )}
             </div>
@@ -297,7 +324,10 @@ function formatFileSize(size?: number) {
 }
 
 function normalizeValidationStatus(value?: string) {
-  const normalized = String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ');
+  const normalized = String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]+/g, ' ');
   if (normalized === 'validated' || normalized === 'clean') return 'Validated';
   if (normalized === 'rejected') return 'Rejected';
   if (normalized === 'scanning') return 'Scanning';

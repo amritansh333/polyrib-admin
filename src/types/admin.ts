@@ -36,7 +36,8 @@ export type DrawingRequestFile = {
   size?: number;
   fileSize?: number;
   relativePath?: string;
-  validationStatus?: 'Validated' | 'Pending' | 'Rejected' | 'Scanning' | 'Failed' | 'Validation pending';
+  validationStatus?:
+    'Validated' | 'Pending' | 'Rejected' | 'Scanning' | 'Failed' | 'Validation pending';
   scanStatus?: 'Clean' | 'Pending' | 'Rejected' | 'Scanning' | 'Failed';
   storageProvider?: 'cloudinary';
   previewAvailable?: boolean;

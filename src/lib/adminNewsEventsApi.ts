@@ -27,7 +27,9 @@ export type AdminNewsEventPayload = {
 };
 
 export async function listAdminNewsEvents(params: any) {
-  const response = await api.get('/admin/news-events', { params: { page: params.page ?? 1, limit: params.limit ?? 50 } });
+  const response = await api.get('/admin/news-events', {
+    params: { page: params.page ?? 1, limit: params.limit ?? 50 },
+  });
   return response.data.data;
 }
 
@@ -72,7 +74,13 @@ export async function listAdminTags() {
   return response.data.data;
 }
 
-export async function createAdminTag(payload: { name: string; slug: string; description?: string; color?: string; active?: boolean }) {
+export async function createAdminTag(payload: {
+  name: string;
+  slug: string;
+  description?: string;
+  color?: string;
+  active?: boolean;
+}) {
   const response = await api.post('/admin/news-events/tags', payload);
   return response.data.data;
 }

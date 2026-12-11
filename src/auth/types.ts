@@ -1,4 +1,5 @@
-export type Role = 'super_admin' | 'catalog_manager' | 'sales_manager' | 'content_manager' | 'viewer';
+export type Role =
+  'super_admin' | 'catalog_manager' | 'sales_manager' | 'content_manager' | 'viewer';
 
 export type Permission =
   | 'dashboard.view'

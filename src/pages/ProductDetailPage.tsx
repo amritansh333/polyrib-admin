@@ -74,7 +74,6 @@ export default function ProductDetailPage() {
       ? (product.machineComponentData as Record<string, unknown>)
       : null;
   const seo = product.seo ?? {};
-  const pdfUrl = String(product.pdfUrl ?? '');
   const productPath = String(product.path ?? '-');
 
   return (
@@ -123,10 +122,7 @@ export default function ProductDetailPage() {
               <DetailRow label="Created at" value={formatDate(product.createdAt)} />
               <DetailRow label="Updated at" value={formatDate(product.updatedAt)} />
               <DetailRow label="Path" value={productPath} />
-              <DetailRow
-                label="PDF"
-                value={pdfUrl ? <LinkValue url={pdfUrl} label="Open PDF" /> : '-'}
-              />
+              <DetailRow label="Brochure" value={(product as any).brochureInfo?.name || '-'} />
             </dl>
           </DashboardCard>
 

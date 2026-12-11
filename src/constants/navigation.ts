@@ -5,6 +5,7 @@ import {
   FileDown,
   FileText,
   FolderTree,
+  Files,
   Gauge,
   HelpCircle,
   Image,
@@ -39,6 +40,7 @@ export const sidebarSections: SidebarSection[] = [
     label: 'Catalog',
     items: [
       { label: 'Products', to: '/products', icon: Package },
+      { label: 'Brochures', to: '/brochures', icon: Files },
       { label: 'Brands', to: '/brands', icon: Tags },
       { label: 'Categories', to: '/categories', icon: FolderTree },
       { label: 'Subcategories', to: '/subcategories', icon: FolderTree },

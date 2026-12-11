@@ -235,8 +235,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
                   setProfileOpen(false);
                 }}
                 className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-charcoal-light hover:bg-surface-subtle hover:text-primary"
-              >
-              </button>
+              ></button>
               <button
                 type="button"
                 onClick={logout}

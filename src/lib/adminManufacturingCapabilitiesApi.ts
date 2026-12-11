@@ -1,7 +1,7 @@
-import api from "./api";
+import api from './api';
 
 export type ManufacturingMediaPayload = {
-  type: "image" | "video";
+  type: 'image' | 'video';
   originalFilename?: string;
   url: string;
   title?: string;
@@ -31,7 +31,7 @@ export type ManufacturingCapabilityPayload = {
   detailedDescription?: string;
   category?: string;
   displayOrder?: number;
-  status?: "draft" | "published" | "archived";
+  status?: 'draft' | 'published' | 'archived';
   featured?: boolean;
   tags?: string[];
   media?: ManufacturingMediaPayload[];
@@ -57,8 +57,10 @@ export type ManufacturingCapabilityPayload = {
   };
 };
 
-export async function listAdminManufacturingCapabilities(params: { page?: number; limit?: number; status?: string; search?: string } = {}) {
-  const response = await api.get("/admin/manufacturing-capabilities", { params });
+export async function listAdminManufacturingCapabilities(
+  params: { page?: number; limit?: number; status?: string; search?: string } = {}
+) {
+  const response = await api.get('/admin/manufacturing-capabilities', { params });
   return response.data.data;
 }
 
@@ -68,11 +70,14 @@ export async function getAdminManufacturingCapability(id: string) {
 }
 
 export async function createAdminManufacturingCapability(payload: ManufacturingCapabilityPayload) {
-  const response = await api.post("/admin/manufacturing-capabilities", payload);
+  const response = await api.post('/admin/manufacturing-capabilities', payload);
   return response.data.data;
 }
 
-export async function updateAdminManufacturingCapability(id: string, payload: ManufacturingCapabilityPayload) {
+export async function updateAdminManufacturingCapability(
+  id: string,
+  payload: ManufacturingCapabilityPayload
+) {
   const response = await api.put(`/admin/manufacturing-capabilities/${id}`, payload);
   return response.data.data;
 }
@@ -87,8 +92,10 @@ export async function unpublishAdminManufacturingCapability(id: string) {
   return response.data.data;
 }
 
-export async function reorderAdminManufacturingCapabilities(items: Array<{ id: string; displayOrder: number }>) {
-  const response = await api.patch("/admin/manufacturing-capabilities/reorder", { items });
+export async function reorderAdminManufacturingCapabilities(
+  items: Array<{ id: string; displayOrder: number }>
+) {
+  const response = await api.patch('/admin/manufacturing-capabilities/reorder', { items });
   return response.data.data;
 }
 
