@@ -26,6 +26,13 @@ export function leadName(row: DataEntity) {
   return [row.firstName, row.lastName].filter(Boolean).join(' ').trim() || '-';
 }
 
+function leadInterest(row: DataEntity) {
+  if (row.sourceType === 'resources') {
+    return row.brochureName || 'Resources / Brochure';
+  }
+  return value(row.productName);
+}
+
 export default function LeadsTable({
   rows,
   loading,
@@ -62,7 +69,7 @@ export default function LeadsTable({
               <th style={{ width: 170 }}>Lead</th>
               <th style={{ width: 150 }}>Company</th>
               <th style={{ width: 210 }}>Contact</th>
-              <th style={{ width: 180 }}>Product</th>
+              <th style={{ width: 180 }}>Interest</th>
               <th style={{ width: 70 }}>Views</th>
               <th style={{ width: 80 }}>Downloads</th>
               <th style={{ width: 140 }}>Last viewed</th>
@@ -83,7 +90,7 @@ export default function LeadsTable({
                   <div className="break-words">{value(row.email)}</div>
                   <div className="text-xs text-muted-foreground">{value(row.mobileNumber)}</div>
                 </td>
-                <td>{value(row.productName)}</td>
+                <td>{leadInterest(row)}</td>
                 <td>{row.viewCount ?? 0}</td>
                 <td>{row.downloadCount ?? 0}</td>
                 <td>{formatLeadDate(row.lastViewedAt)}</td>
@@ -121,8 +128,8 @@ export default function LeadsTable({
             </div>
             <div className="lead-card-grid mt-3">
               <div>
-                <span className="text-xs text-muted-foreground">Product</span>
-                <div>{value(row.productName)}</div>
+                <span className="text-xs text-muted-foreground">Interest</span>
+                <div>{leadInterest(row)}</div>
               </div>
               <div>
                 <span className="text-xs text-muted-foreground">Views / Downloads</span>

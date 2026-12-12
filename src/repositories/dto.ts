@@ -72,11 +72,19 @@ export type BackendEntityDto = {
   companyName?: string;
   mobileNumber?: string;
   productName?: string;
+  sourceType?: 'product' | 'resources';
+  sourcePage?: string;
+  brochureId?: string;
+  brochureSlug?: string;
+  brochureName?: string;
   downloadHistory?: Array<{
     eventId?: string;
     productId?: string;
     productSlug?: string;
     productName?: string;
+    brochureId?: string;
+    brochureSlug?: string;
+    brochureName?: string;
     downloadedAt?: string;
     sessionId?: string;
     status?: string;
@@ -86,6 +94,9 @@ export type BackendEntityDto = {
     productId?: string;
     productSlug?: string;
     productName?: string;
+    brochureId?: string;
+    brochureSlug?: string;
+    brochureName?: string;
     viewedAt?: string;
     sessionId?: string;
   }>;

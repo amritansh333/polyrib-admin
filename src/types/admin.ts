@@ -104,6 +104,11 @@ export type DataEntity = {
   productName?: string;
   productSlug?: string;
   currentRoute?: string;
+  sourceType?: 'product' | 'resources';
+  sourcePage?: string;
+  brochureId?: string;
+  brochureSlug?: string;
+  brochureName?: string;
   downloadCount?: number;
   viewCount?: number;
   lastDownloadedAt?: string;
@@ -113,6 +118,9 @@ export type DataEntity = {
     productId?: string;
     productSlug?: string;
     productName?: string;
+    brochureId?: string;
+    brochureSlug?: string;
+    brochureName?: string;
     downloadedAt?: string;
     sessionId?: string;
     status?: string;
@@ -122,6 +130,9 @@ export type DataEntity = {
     productId?: string;
     productSlug?: string;
     productName?: string;
+    brochureId?: string;
+    brochureSlug?: string;
+    brochureName?: string;
     viewedAt?: string;
     sessionId?: string;
   }>;

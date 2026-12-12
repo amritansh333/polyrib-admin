@@ -32,7 +32,7 @@ export default function LeadDetailPage() {
   const [product, setProduct] = React.useState<LeadProduct | null>(null);
 
   React.useEffect(() => {
-    if (!item?.productId) {
+    if (item?.sourceType === 'resources' || !item?.productId) {
       setProduct(null);
       return;
     }

@@ -64,39 +64,60 @@ export function LeadProductCard({
   product: { name?: string; slug?: string; image?: string; currentRoute?: string } | null;
 }) {
   const route = item.currentRoute || (item.productSlug ? `/${item.productSlug}` : '');
+  const isResourcesLead = item.sourceType === 'resources';
   return (
     <section className="lead-detail-card">
-      <header className="lead-detail-card-header">Product interest</header>
+      <header className="lead-detail-card-header">
+        {isResourcesLead ? 'Brochure interest' : 'Product interest'}
+      </header>
       <div className="lead-detail-card-body grid gap-3">
-        {product?.image && (
-          <img
-            src={product.image}
-            alt={display(product.name || item.productName)}
-            className="h-36 w-full rounded-md border border-divider object-cover"
-          />
+        {isResourcesLead ? (
+          <>
+            <DetailField label="Initial brochure" value={display(item.brochureName)} />
+            <DetailField label="Brochure slug" value={display(item.brochureSlug)} />
+            <DetailField label="Source page" value={display(item.sourcePage || '/resources')} />
+            <details className="lead-technical">
+              <summary>Technical information</summary>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <DetailField label="Brochure ID" value={display(item.brochureId)} />
+                <DetailField label="Lead ID" value={display(item.id)} />
+                <DetailField label="Submission ID" value={display((item as any).submissionId)} />
+              </div>
+            </details>
+          </>
+        ) : (
+          <>
+            {product?.image && (
+              <img
+                src={product.image}
+                alt={display(product.name || item.productName)}
+                className="h-36 w-full rounded-md border border-divider object-cover"
+              />
+            )}
+            <DetailField label="Product name" value={display(product?.name || item.productName)} />
+            <DetailField label="Product slug" value={display(product?.slug || item.productSlug)} />
+            <DetailField
+              label="Current route"
+              value={
+                route ? (
+                  <a className="break-all text-primary hover:underline" href={route}>
+                    {route}
+                  </a>
+                ) : (
+                  '-'
+                )
+              }
+            />
+            <details className="lead-technical">
+              <summary>Technical information</summary>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <DetailField label="Product ID" value={display(item.productId)} />
+                <DetailField label="Lead ID" value={display(item.id)} />
+                <DetailField label="Submission ID" value={display((item as any).submissionId)} />
+              </div>
+            </details>
+          </>
         )}
-        <DetailField label="Product name" value={display(product?.name || item.productName)} />
-        <DetailField label="Product slug" value={display(product?.slug || item.productSlug)} />
-        <DetailField
-          label="Current route"
-          value={
-            route ? (
-              <a className="break-all text-primary hover:underline" href={route}>
-                {route}
-              </a>
-            ) : (
-              '-'
-            )
-          }
-        />
-        <details className="lead-technical">
-          <summary>Technical information</summary>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <DetailField label="Product ID" value={display(item.productId)} />
-            <DetailField label="Lead ID" value={display(item.id)} />
-            <DetailField label="Submission ID" value={display((item as any).submissionId)} />
-          </div>
-        </details>
       </div>
     </section>
   );
@@ -127,16 +148,25 @@ export function LeadActivitySummary({ item }: { item: DataEntity }) {
   );
   const sessions = new Set([...views, ...downloads].map((event) => event.sessionId).filter(Boolean))
     .size;
+  const isResourcesLead = item.sourceType === 'resources';
   const items = [
     ['Total Views', item.viewCount ?? views.length],
     ['Total Downloads', item.downloadCount ?? completedDownloads.length],
     [
-      'Unique Products Viewed',
-      new Set(views.map((event) => event.productSlug).filter(Boolean)).size,
+      isResourcesLead ? 'Unique Brochures Viewed' : 'Unique Products Viewed',
+      new Set(
+        views
+          .map((event) => (isResourcesLead ? event.brochureSlug : event.productSlug))
+          .filter(Boolean)
+      ).size,
     ],
     [
-      'Unique Products Downloaded',
-      new Set(completedDownloads.map((event) => event.productSlug).filter(Boolean)).size,
+      isResourcesLead ? 'Unique Brochures Downloaded' : 'Unique Products Downloaded',
+      new Set(
+        completedDownloads
+          .map((event) => (isResourcesLead ? event.brochureSlug : event.productSlug))
+          .filter(Boolean)
+      ).size,
     ],
     ['Authorization Sessions', sessions],
   ] as const;
@@ -159,12 +189,15 @@ export function LeadActivitySummary({ item }: { item: DataEntity }) {
 }
 
 export function LeadViewHistory({ item }: { item: DataEntity }) {
+  const isResourcesLead = item.sourceType === 'resources';
   const history = [...(item.viewHistory || [])].sort((a, b) =>
     String(b.viewedAt || '').localeCompare(String(a.viewedAt || ''))
   );
   return (
     <section className="lead-detail-card lead-history-section">
-      <header className="lead-detail-card-header">Product view history</header>
+      <header className="lead-detail-card-header">
+        {isResourcesLead ? 'Brochure view history' : 'Product view history'}
+      </header>
       {history.length === 0 ? (
         <div className="lead-detail-card-body text-sm text-muted-foreground">
           No brochure views recorded.
@@ -177,9 +210,15 @@ export function LeadViewHistory({ item }: { item: DataEntity }) {
           >
             <div className="min-w-0">
               <strong className="block break-words text-charcoal">
-                {display(event.productName || event.productSlug)}
+                {display(
+                  isResourcesLead
+                    ? event.brochureName || event.brochureSlug
+                    : event.productName || event.productSlug
+                )}
               </strong>
-              <span className="text-xs text-muted-foreground">{display(event.productSlug)}</span>
+              <span className="text-xs text-muted-foreground">
+                {display(isResourcesLead ? event.brochureSlug : event.productSlug)}
+              </span>
             </div>
             <span className="text-charcoal-light">{formatLeadDate(event.viewedAt)}</span>
             <details className="lead-technical">
@@ -194,6 +233,7 @@ export function LeadViewHistory({ item }: { item: DataEntity }) {
 }
 
 export function LeadDownloadHistory({ item }: { item: DataEntity }) {
+  const isResourcesLead = item.sourceType === 'resources';
   const history = [...(item.downloadHistory || [])].sort((a, b) =>
     String(b.downloadedAt || '').localeCompare(String(a.downloadedAt || ''))
   );
@@ -214,9 +254,15 @@ export function LeadDownloadHistory({ item }: { item: DataEntity }) {
             >
               <div className="min-w-0">
                 <strong className="block break-words text-charcoal">
-                  {display(event.productName || event.productSlug)}
+                  {display(
+                    isResourcesLead
+                      ? event.brochureName || event.brochureSlug
+                      : event.productName || event.productSlug
+                  )}
                 </strong>
-                <span className="text-xs text-muted-foreground">{display(event.productSlug)}</span>
+                <span className="text-xs text-muted-foreground">
+                  {display(isResourcesLead ? event.brochureSlug : event.productSlug)}
+                </span>
               </div>
               <span className="text-charcoal-light">{formatLeadDate(event.downloadedAt)}</span>
               <div className="flex flex-wrap items-center gap-2">
@@ -248,6 +294,11 @@ export function LeadAdditionalInformation({ item }: { item: DataEntity }) {
     'productName',
     'productSlug',
     'currentRoute',
+    'sourceType',
+    'sourcePage',
+    'brochureId',
+    'brochureSlug',
+    'brochureName',
     'status',
     'verifiedAt',
     'lastViewedAt',
@@ -264,6 +315,22 @@ export function LeadAdditionalInformation({ item }: { item: DataEntity }) {
   const entries = Object.entries(item).filter(
     ([key, value]) => !known.has(key) && value !== undefined && value !== null && value !== ''
   );
+  if (item.sourceType === 'resources') {
+    return (
+      <section className="lead-detail-card">
+        <header className="lead-detail-card-header">Additional information</header>
+        <div className="lead-detail-card-body grid gap-3 sm:grid-cols-2">
+          <DetailField label="Lead source" value="Resources Page" />
+          <DetailField label="Source route" value={display(item.sourcePage || '/resources')} />
+          <DetailField label="Initial brochure" value={display(item.brochureName)} />
+          <DetailField label="Total downloads" value={String(item.downloadCount ?? 0)} />
+          <DetailField label="Contact email" value={display(item.email)} />
+          <DetailField label="Mobile number" value={display(item.mobileNumber)} />
+          <DetailField label="Verification status" value={display(item.status)} />
+        </div>
+      </section>
+    );
+  }
   if (entries.length === 0) return null;
   return (
     <section className="lead-detail-card">
