@@ -78,6 +78,7 @@ export const apiRepository: ResourceRepository = {
       case 'products':
         return getProduct(id);
       case 'categories':
+      case 'subcategories':
       case 'brands':
       case 'materials':
       case 'content':
@@ -91,8 +92,6 @@ export const apiRepository: ResourceRepository = {
       case 'leads':
       case 'drawing-requests':
         return adminGetResource(resourceKey, id);
-      case 'subcategories':
-        return adminGetResourceRaw(resourceKey, id);
       default:
         throw new MissingBackendApiError('get', resourceKey);
     }
@@ -293,12 +292,6 @@ async function adminGetResource(resourceKey: string, id: string) {
       ? (response.data.data as any).item
       : response.data.data;
   return toDataEntity(payload);
-}
-
-async function adminGetResourceRaw(resourceKey: string, id: string) {
-  if (missingAdminApis.has(resourceKey)) throw new MissingBackendApiError('get', resourceKey);
-  const response = await api.get<AdminResponse<any>>(`${adminResourcePath(resourceKey)}/${id}`);
-  return response.data.data;
 }
 
 async function adminCreateResource(resourceKey: string, entity: BackendEntityDto) {

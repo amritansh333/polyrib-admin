@@ -14,10 +14,35 @@ export type BackendDownloadDto = {
   url?: string;
 };
 
+export type BackendEntityImageDto = {
+  id: string;
+  filename?: string;
+  url: string;
+  alt?: string;
+  format?: string;
+  mimeType?: string;
+  size?: number;
+  width?: number;
+  height?: number;
+  order: number;
+  sortOrder?: number;
+  isPrimary?: boolean;
+  createdAt?: string | null;
+};
+
 export type BackendSeoDto = {
   metaTitle?: string;
   metaDescription?: string;
   keywords?: string[];
+  canonicalPath?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  ogType?: string;
+  twitterCard?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  twitterImage?: string;
 };
 
 export type BackendEntityDto = {
@@ -32,6 +57,15 @@ export type BackendEntityDto = {
     metaTitle?: string;
     metaDescription?: string;
     keywords?: string[];
+    canonicalPath?: string;
+    ogTitle?: string;
+    ogDescription?: string;
+    ogImage?: string;
+    ogType?: string;
+    twitterCard?: string;
+    twitterTitle?: string;
+    twitterDescription?: string;
+    twitterImage?: string;
   };
   status?: EntityStatus | string;
   owner?: string;
@@ -55,8 +89,13 @@ export type BackendEntityDto = {
   size?: string;
   downloads?: number | BackendDownloadDto[];
   image?: string | null;
+  images?: BackendEntityImageDto[];
+  primaryImageId?: string | null;
   order?: number;
   experience?: string;
+  heroTitle?: string;
+  heroSubtitle?: string;
+  technicalCharacteristics?: string[];
   keyFeatures?: string[];
   applications?: string[];
   specifications?: Record<string, unknown>;

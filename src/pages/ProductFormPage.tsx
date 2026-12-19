@@ -15,6 +15,7 @@ import { resources } from '../services/mockData';
 import type { DataEntity } from '../types/admin';
 import { brochureApi } from '../features/brochures/services/brochureApi';
 import type { Brochure } from '../features/brochures/types/brochure';
+import EntityImageGallery from '../components/EntityImageGallery';
 
 const EXPERIENCE_OPTIONS = [
   { label: 'Semi Finished', value: 'semi_finished' },
@@ -39,6 +40,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
   const [materials, setMaterials] = React.useState<Array<{ id: string; name: string }>>([]);
   const [industries, setIndustries] = React.useState<Array<{ id: string; name: string }>>([]);
   const [brochures, setBrochures] = React.useState<Brochure[]>([]);
+  const [pendingImages, setPendingImages] = React.useState<File[]>([]);
   const [values, setValues] = React.useState<any>({
     name: '',
     slug: '',
@@ -265,14 +267,11 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
         seo: values.seo || {},
       };
 
-      if (values.image instanceof File) {
-        const asset = await uploadService.uploadImage(values.image as File, {
-          resourceKey: 'products',
-        });
-        payload.image = asset.url;
+      const created = await save(payload);
+      if (mode === 'create' && pendingImages.length > 0 && created?.id) {
+        await uploadService.uploadEntityImages('products', String(created.id), pendingImages);
+        setPendingImages([]);
       }
-
-      await save(payload);
       toast.push('Product saved successfully.', 'success');
       navigate('/products');
     } catch (err: any) {
@@ -343,6 +342,17 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
       />
 
       <PageContainer>
+        {((mode === 'edit' && item) || mode === 'create') && (
+          <DashboardCard title="Image Gallery">
+            <EntityImageGallery
+              entity="products"
+              entityId={mode === 'edit' && item ? String(item.id) : undefined}
+              images={mode === 'edit' && item ? (item as any).images || [] : []}
+              primaryImageId={mode === 'edit' && item ? (item as any).primaryImageId : null}
+              onPendingFiles={setPendingImages}
+            />
+          </DashboardCard>
+        )}
         <DashboardCard title="Product Details">
           <form onSubmit={submit} className="space-y-6">
             <div className="grid gap-5 md:grid-cols-2">
@@ -497,9 +507,6 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   className="mt-2"
                   onChange={(e) => updateField('image', e.target.files?.[0] ?? null)}
                 />
-                {item?.image && !values.image && (
-                  <p className="mt-2 text-sm text-muted-foreground">Current image: {item.image}</p>
-                )}
               </div>
 
               <div className="md:col-span-2">

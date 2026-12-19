@@ -35,8 +35,6 @@ export const api = axios.create({
 
   timeout: REQUEST_TIMEOUT_MS,
 
-  headers: { 'Content-Type': 'application/json' },
-
   withCredentials: true,
 });
 

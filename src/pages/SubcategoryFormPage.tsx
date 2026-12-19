@@ -12,6 +12,7 @@ import { useRepository } from '../repositories/RepositoryProvider';
 import { useToast } from '../providers/ToastProvider';
 import { uploadService } from '../services/uploadService';
 import { resources } from '../services/mockData';
+import EntityImageGallery from '../components/EntityImageGallery';
 
 export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' }) {
   const { id } = useParams();
@@ -44,6 +45,7 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
 
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [saving, setSaving] = React.useState(false);
+  const [pendingImages, setPendingImages] = React.useState<File[]>([]);
 
   React.useEffect(() => {
     async function loadCategories() {
@@ -65,11 +67,13 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
 
   React.useEffect(() => {
     if (item) {
-      const categoryValue = item.category
-        ? typeof item.category === 'object'
-          ? String((item.category as any).id ?? (item.category as any)._id ?? item.category)
-          : String(item.category)
-        : '';
+      const categoryValue =
+        item.categoryId ||
+        (item.category
+          ? typeof item.category === 'object'
+            ? String((item.category as any).id ?? (item.category as any)._id ?? item.category)
+            : String(item.category)
+          : '');
 
       setValues((cur: any) => ({
         ...cur,
@@ -80,11 +84,13 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
         image: null,
         heroTitle: item.heroTitle ?? '',
         heroSubtitle: item.heroSubtitle ?? '',
-        description: Array.isArray(item.description)
-          ? item.description
-          : item.description
-            ? [String(item.description)]
-            : [],
+        description:
+          item.descriptionArray ??
+          (Array.isArray(item.description)
+            ? item.description
+            : item.description
+              ? [String(item.description)]
+              : []),
         technicalCharacteristics: Array.isArray(item.technicalCharacteristics)
           ? item.technicalCharacteristics
           : [],
@@ -93,7 +99,7 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
           item.specifications && typeof item.specifications === 'object'
             ? Object.fromEntries(Object.entries(item.specifications))
             : {},
-        downloads: Array.isArray(item.downloads) ? item.downloads : [],
+        downloads: item.downloadRecords ?? (Array.isArray(item.downloads) ? item.downloads : []),
         seo: item.seo ? item.seo : { metaTitle: '', metaDescription: '', keywords: [] },
         experience: item.experience ?? '',
       }));
@@ -168,20 +174,14 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
         experience: values.experience ?? undefined,
       };
 
-      // handle image upload if a new File was selected
-      if (values.image instanceof File) {
-        const uploaded = await uploadService.uploadImage(values.image as File, {
-          resourceKey: 'subcategories',
-        });
-        payload.image = uploaded.url;
-      } else if (item && item.image && !values.image) {
-        // preserve existing image when not replaced (do nothing)
-      }
-
       // When creating, backend requires name, slug, category - others optional
 
       // Use save helper which calls repository.create/update
-      await save(payload);
+      const created = await save(payload);
+      if (mode === 'create' && pendingImages.length > 0 && created?.id) {
+        await uploadService.uploadEntityImages('subcategories', String(created.id), pendingImages);
+        setPendingImages([]);
+      }
       toast.push('Subcategory saved successfully.', 'success');
       navigate('/subcategories');
     } catch (err: any) {
@@ -256,6 +256,17 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
       />
 
       <PageContainer>
+        {((mode === 'edit' && item) || mode === 'create') && (
+          <DashboardCard title="Image Gallery">
+            <EntityImageGallery
+              entity="subcategories"
+              entityId={mode === 'edit' && item ? item.id : undefined}
+              images={mode === 'edit' ? (item?.images ?? []) : []}
+              primaryImageId={mode === 'edit' ? (item?.primaryImageId ?? null) : null}
+              onPendingFiles={setPendingImages}
+            />
+          </DashboardCard>
+        )}
         <DashboardCard title="Subcategory Details">
           <form onSubmit={submit} className="space-y-6">
             <div className="grid gap-5 md:grid-cols-2">
@@ -334,9 +345,6 @@ export default function SubcategoryFormPage({ mode }: { mode: 'create' | 'edit' 
                     onChange={(e) => updateField('image', e.target.files?.[0] ?? null)}
                   />
                 </div>
-                {item?.image && !values.image && (
-                  <div className="mt-2 text-sm text-muted-foreground">Current: {item.image}</div>
-                )}
               </div>
 
               <div className="md:col-span-2">

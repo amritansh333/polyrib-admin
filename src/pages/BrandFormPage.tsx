@@ -13,6 +13,7 @@ import { useRepository } from '../repositories/RepositoryProvider';
 import { useToast } from '../providers/ToastProvider';
 import { uploadService } from '../services/uploadService';
 import type { DataEntity, FormFieldConfig } from '../types/admin';
+import EntityImageGallery from '../components/EntityImageGallery';
 
 export default function BrandFormPage({ mode }: { mode: 'create' | 'edit' }) {
   const { id } = useParams();
@@ -34,6 +35,7 @@ export default function BrandFormPage({ mode }: { mode: 'create' | 'edit' }) {
   });
   const [errors, setErrors] = React.useState<FormErrors>({});
   const [saving, setSaving] = React.useState(false);
+  const [pendingImages, setPendingImages] = React.useState<File[]>([]);
 
   React.useEffect(() => {
     if (item) {
@@ -99,14 +101,11 @@ export default function BrandFormPage({ mode }: { mode: 'create' | 'edit' }) {
         subCategory: String(values.subCategory ?? ''),
       } as any;
 
-      if (values.image instanceof File) {
-        const asset = await uploadService.uploadImage(values.image as File, {
-          resourceKey: 'brands',
-        });
-        (entity as any).image = asset.url;
+      const created = await save(entity);
+      if (mode === 'create' && pendingImages.length > 0 && created?.id) {
+        await uploadService.uploadEntityImages('brands', String(created.id), pendingImages);
+        setPendingImages([]);
       }
-
-      await save(entity);
       toast.push('Brand saved successfully.', 'success');
       navigate('/brands');
     } catch (err: any) {
@@ -134,6 +133,17 @@ export default function BrandFormPage({ mode }: { mode: 'create' | 'edit' }) {
       />
 
       <PageContainer>
+        {((mode === 'edit' && item) || mode === 'create') && (
+          <DashboardCard title="Image Gallery">
+            <EntityImageGallery
+              entity="brands"
+              entityId={mode === 'edit' && item ? String(item.id) : undefined}
+              images={mode === 'edit' && item ? (item as any).images || [] : []}
+              primaryImageId={mode === 'edit' && item ? (item as any).primaryImageId : null}
+              onPendingFiles={setPendingImages}
+            />
+          </DashboardCard>
+        )}
         <DashboardCard title="Brand Details">
           {loading ? (
             <LoadingSkeleton className="h-40 w-full" />

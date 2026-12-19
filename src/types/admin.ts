@@ -44,9 +44,26 @@ export type DrawingRequestFile = {
   canDownload?: boolean;
 };
 
+export type EntityImage = {
+  id: string;
+  filename: string;
+  url: string;
+  alt?: string;
+  format?: string;
+  mimeType?: string;
+  size?: number;
+  width?: number;
+  height?: number;
+  order: number;
+  sortOrder?: number;
+  isPrimary?: boolean;
+  createdAt?: string | null;
+};
+
 export type DataEntity = {
   id: string;
   name: string;
+  title?: string;
   description: string;
   descriptionArray?: string[];
   status: EntityStatus;
@@ -86,12 +103,23 @@ export type DataEntity = {
   role?: string;
   size?: string;
   image?: string;
+  images?: EntityImage[];
+  primaryImageId?: string | null;
   file?: string;
   files?: DrawingRequestFile[];
   seo?: {
     metaTitle?: string;
     metaDescription?: string;
     keywords?: string[];
+    canonicalPath?: string;
+    ogTitle?: string;
+    ogDescription?: string;
+    ogImage?: string;
+    ogType?: string;
+    twitterCard?: string;
+    twitterTitle?: string;
+    twitterDescription?: string;
+    twitterImage?: string;
   };
   notes?: string;
 

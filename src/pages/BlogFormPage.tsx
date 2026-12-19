@@ -11,6 +11,7 @@ import Select from '../components/Select';
 import StatusBadge from '../components/StatusBadge';
 import EmptyState from '../components/EmptyState';
 import LoadingSkeleton from '../components/LoadingSkeleton';
+import EntityImageGallery from '../components/EntityImageGallery';
 import { uploadService } from '../services/uploadService';
 import { useToast } from '../providers/ToastProvider';
 import {
@@ -85,6 +86,9 @@ export default function BlogFormPage({ mode }: { mode: 'create' | 'edit' }) {
   const [sections, setSections] = React.useState<BlogSection[]>([]);
   const [galleryImages, setGalleryImages] = React.useState<string[]>([]);
   const [galleryFiles, setGalleryFiles] = React.useState<File[]>([]);
+  const [pendingImages, setPendingImages] = React.useState<File[]>([]);
+  const [blogImages, setBlogImages] = React.useState<any[]>([]);
+  const [blogPrimaryImageId, setBlogPrimaryImageId] = React.useState<string | null>(null);
   const [seoMetaTitle, setSeoMetaTitle] = React.useState('');
   const [seoMetaDescription, setSeoMetaDescription] = React.useState('');
   const [seoKeywords, setSeoKeywords] = React.useState('');
@@ -125,11 +129,12 @@ export default function BlogFormPage({ mode }: { mode: 'create' | 'edit' }) {
           setExcerpt(item.excerpt);
           setReadTimeMinutes(item.readTimeMinutes ?? 10);
           setIntro(item.intro);
-          setImageUrl(item.image);
           setTags(item.tags || []);
           setKeyTakeaways(item.keyTakeaways || []);
           setSections(item.sections || []);
           setGalleryImages(item.galleryImages || []);
+          setBlogImages((item as any).images || []);
+          setBlogPrimaryImageId((item as any).primaryImageId || null);
           setSeoMetaTitle(item.seo?.metaTitle || '');
           setSeoMetaDescription(item.seo?.metaDescription || '');
           setSeoKeywords((item.seo?.keywords || []).join(', '));
@@ -150,7 +155,6 @@ export default function BlogFormPage({ mode }: { mode: 'create' | 'edit' }) {
     if (!category.trim()) errors.category = 'Category is required.';
     if (!excerpt.trim()) errors.excerpt = 'Excerpt is required.';
     if (!intro.trim()) errors.intro = 'Intro is required.';
-    if (!imageUrl && !imageFile) errors.image = 'Featured image is required.';
     if (!Number.isFinite(readTimeMinutes) || readTimeMinutes < 1 || readTimeMinutes > 180) {
       errors.readTimeMinutes = 'Read time must be between 1 and 180 minutes.';
     }
@@ -346,23 +350,14 @@ export default function BlogFormPage({ mode }: { mode: 'create' | 'edit' }) {
         },
       };
 
-      if (imageFile) {
-        const uploaded = await uploadService.uploadImage(imageFile, { resourceKey: 'blog' });
-        payload.image = uploaded.url;
-      } else {
-        payload.image = imageUrl;
-      }
-
-      if (galleryFiles.length > 0) {
-        const uploaded = await uploadService.uploadMultipart(galleryFiles, { resourceKey: 'blog' });
-        payload.galleryImages = [...galleryImages, ...uploaded.map((item) => item.url)];
-      }
-
       if (mode === 'edit' && id) {
         await updateAdminBlog(id, payload);
         toast.push('Blog post updated successfully.', 'success');
       } else {
-        await createAdminBlog(payload);
+        const created = await createAdminBlog(payload);
+        if (pendingImages.length > 0 && created?.id) {
+          await uploadService.uploadEntityImages('blogs', String(created.id), pendingImages);
+        }
         toast.push('Blog post created successfully.', 'success');
       }
 
@@ -418,6 +413,27 @@ export default function BlogFormPage({ mode }: { mode: 'create' | 'edit' }) {
       />
 
       <PageContainer>
+        {((mode === 'edit' && id) || mode === 'create') && (
+          <DashboardCard title="Image Gallery" className="mb-6">
+            <EntityImageGallery
+              entity="blogs"
+              entityId={mode === 'edit' && id ? String(id) : undefined}
+              images={
+                mode === 'edit'
+                  ? blogImages ||
+                    galleryImages.map((url: string, index: number) => ({
+                      id: `legacy-${index}`,
+                      filename: url.split('/').pop() || 'legacy-image',
+                      url,
+                      order: index,
+                    }))
+                  : []
+              }
+              primaryImageId={mode === 'edit' ? blogPrimaryImageId : null}
+              onPendingFiles={setPendingImages}
+            />
+          </DashboardCard>
+        )}
         <form onSubmit={handleSubmit} className="space-y-6">
           <DashboardCard
             title="Basic Information"
