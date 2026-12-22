@@ -25,12 +25,15 @@ export default function CategoryFormPage({ mode }: { mode: 'create' | 'edit' }) 
     mode === 'edit' ? id : undefined
   );
 
+  const [slugEdited, setSlugEdited] = React.useState(false);
   const [values, setValues] = React.useState<FormValues>({
     name: '',
     slug: '',
     order: '99',
     image: null,
     description: '',
+    experience: 'semi_finished',
+    isVisible: true,
   });
   const [errors, setErrors] = React.useState<FormErrors>({});
   const [saving, setSaving] = React.useState(false);
@@ -44,6 +47,8 @@ export default function CategoryFormPage({ mode }: { mode: 'create' | 'edit' }) 
         slug: item.slug ?? '',
         order: String((item as any).order ?? 99),
         description: item.description ?? '',
+        experience: (item as any).experience ?? 'semi_finished',
+        isVisible: (item as any).isVisible ?? true,
       }));
     }
   }, [item]);
@@ -52,7 +57,10 @@ export default function CategoryFormPage({ mode }: { mode: 'create' | 'edit' }) 
     { name: 'name', label: 'Name', type: 'text', required: true },
     { name: 'slug', label: 'Slug', type: 'text', required: true },
     { name: 'order', label: 'Order', type: 'text' },
-    { name: 'description', label: 'Description', type: 'textarea' },
+    { name: 'experience', label: 'Experience', type: 'select', required: true, options: [
+      { label: 'Semi Finished', value: 'semi_finished' },
+      { label: 'Machine Components', value: 'machine_components' },
+    ] },
     { name: 'image', label: 'Primary Image', type: 'image' },
   ];
 
@@ -71,7 +79,7 @@ export default function CategoryFormPage({ mode }: { mode: 'create' | 'edit' }) 
         name: String(values.name ?? ''),
         slug: String(values.slug ?? ''),
         order: Number(String(values.order ?? '99')),
-        description: String(values.description ?? ''),
+        experience: String(values.experience ?? 'semi_finished'),
       } as any;
 
       const created = await save(entity);

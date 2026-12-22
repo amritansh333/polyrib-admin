@@ -534,12 +534,12 @@ export default function BlogFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   admin uploads folder.
                 </p>
               </div>
-              <div className="flex items-center justify-center rounded border border-border bg-surface p-4">
+              <div className="flex items-center justify-center rounded-3xl border border-border bg-surface p-4">
                 {featuredImagePreview ? (
                   <img
                     src={featuredImagePreview}
                     alt="Featured preview"
-                    className="max-h-60 w-full max-w-full object-cover"
+                    className="max-h-60 w-full max-w-full rounded-2xl object-cover"
                   />
                 ) : (
                   <div className="text-sm text-muted-foreground">No featured image selected.</div>
@@ -587,7 +587,7 @@ export default function BlogFormPage({ mode }: { mode: 'create' | 'edit' }) {
                     {keyTakeaways.map((takeaway, index) => (
                       <div
                         key={index}
-                        className="flex items-start gap-3 rounded border border-border bg-surface p-3"
+                        className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-3"
                       >
                         <div className="flex-1 text-sm text-charcoal">{takeaway}</div>
                         <Button
@@ -626,7 +626,7 @@ export default function BlogFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   {sections.map((section, sectionIndex) => (
                     <div
                       key={sectionIndex}
-                      className="space-y-3 rounded border border-border bg-surface p-4"
+                      className="space-y-3 rounded-3xl border border-border bg-surface p-4"
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <h4 className="text-sm font-semibold text-charcoal">
@@ -762,12 +762,12 @@ export default function BlogFormPage({ mode }: { mode: 'create' | 'edit' }) {
                 {galleryImages.map((url, index) => (
                   <div
                     key={url + index}
-                    className="group rounded border border-border bg-surface p-2"
+                    className="group rounded-3xl border border-border bg-surface p-2"
                   >
                     <img
                       src={url}
                       alt={`Gallery ${index + 1}`}
-                      className="h-36 w-full rounded object-cover"
+                      className="h-36 w-full rounded-2xl object-cover"
                     />
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <Button
@@ -891,13 +891,13 @@ export default function BlogFormPage({ mode }: { mode: 'create' | 'edit' }) {
           </DashboardCard>
 
           {error && (
-            <div className="rounded border border-red-400 bg-red-50 p-4 text-sm text-red-700">
+            <div className="rounded-2xl border border-red-400 bg-red-50 p-4 text-sm text-red-700">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="flex items-center gap-2 rounded border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-700">
+            <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-700">
               <CheckCircle2 className="h-4 w-4" />
               Blog post saved successfully.
             </div>

@@ -52,7 +52,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
           type="button"
           onClick={onMenuClick}
           aria-label="Open navigation"
-          className="flex h-10 w-10 shrink-0 items-center justify-center border border-border text-charcoal-light transition-colors hover:border-primary hover:text-primary lg:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border text-charcoal-light transition-colors hover:border-primary hover:text-primary lg:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -79,7 +79,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
             }}
           />
           {searchOpen && search.trim() && (
-            <div className="absolute left-0 right-0 top-12 z-30 border border-border bg-surface-raised shadow-card-hover">
+            <div className="absolute left-0 right-0 top-12 z-30 overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-hover">
               <div className="border-b border-divider px-3 py-2 text-xs font-semibold text-muted-foreground">
                 {searchLoading
                   ? 'Searching local records...'
@@ -132,7 +132,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
             Quick Action
           </Button>
           {quickOpen && (
-            <div className="absolute right-0 top-12 z-30 w-60 border border-border bg-surface-raised py-1 shadow-card-hover">
+            <div className="absolute right-0 top-12 z-30 w-60 rounded-2xl border border-border bg-surface-raised py-1 shadow-card-hover">
               {[
                 { label: 'New product draft', icon: PackagePlus, to: '/products/new' },
                 { label: 'Review enquiries', icon: FileText, to: '/enquiries' },
@@ -161,13 +161,13 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
             aria-label="Notifications"
             aria-expanded={notificationsOpen}
             onClick={() => setNotificationsOpen((state) => !state)}
-            className="relative flex h-10 w-10 items-center justify-center border border-border bg-surface text-charcoal-light transition-colors hover:border-primary hover:text-primary"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-charcoal-light transition-colors hover:border-primary hover:text-primary"
           >
             <Bell className="h-4 w-4" />
-            <span className="absolute right-2 top-2 h-2 w-2 bg-primary" />
+            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary" />
           </button>
           {notificationsOpen && (
-            <div className="absolute right-0 top-12 z-30 w-[min(92vw,380px)] border border-border bg-surface-raised shadow-card-hover">
+            <div className="absolute right-0 top-12 z-30 w-[min(92vw,380px)] overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-hover">
               <div className="border-b border-divider px-4 py-3">
                 <p className="font-heading text-base font-semibold text-charcoal">Notifications</p>
                 <p className="text-xs text-muted-foreground">
@@ -203,7 +203,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
             type="button"
             aria-expanded={profileOpen}
             onClick={() => setProfileOpen((state) => !state)}
-            className="flex h-10 items-center gap-2 border border-border bg-surface px-2 text-left transition-colors hover:border-primary"
+            className="flex h-10 items-center gap-2 rounded-2xl border border-border bg-surface px-2 text-left transition-colors hover:border-primary"
           >
             <Avatar name={user?.name ?? 'Super Admin'} size="sm" />
             <span className="hidden min-w-0 md:block">
@@ -217,7 +217,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
             <ChevronDown className="hidden h-4 w-4 text-primary md:block" />
           </button>
           {profileOpen && (
-            <div className="absolute right-0 top-12 z-30 w-56 border border-border bg-surface-raised py-1 shadow-card-hover">
+            <div className="absolute right-0 top-12 z-30 w-56 rounded-2xl border border-border bg-surface-raised py-1 shadow-card-hover">
               <button
                 type="button"
                 onClick={() => {

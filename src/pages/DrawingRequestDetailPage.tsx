@@ -50,7 +50,7 @@ export default function DrawingRequestDetailPage() {
         {item && (
           <div className="grid gap-6 xl:grid-cols-3">
             <DashboardCard title="Request details" className="xl:col-span-2">
-              <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
+              <dl className="grid gap-px overflow-hidden rounded-2xl border border-divider bg-divider sm:grid-cols-2">
                 <DetailRow label="Full Name" value={item.fullName || item.name || '-'} />
                 <DetailRow label="Company" value={item.company || '-'} />
                 <DetailRow label="Email" value={item.email || '-'} />
@@ -228,7 +228,7 @@ function FileCard({ file, requestId }: { file: DrawingRequestFile; requestId: st
                 type="button"
                 onClick={() => void openPreview()}
                 disabled={!isAvailable || actionLoading}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-divider px-4 py-2 text-sm font-semibold text-charcoal transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-divider px-4 py-2 text-sm font-semibold text-charcoal transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {actionLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -241,7 +241,7 @@ function FileCard({ file, requestId }: { file: DrawingRequestFile; requestId: st
                 type="button"
                 onClick={() => void downloadFile()}
                 disabled={!isAvailable || actionLoading}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-charcoal bg-charcoal px-4 py-2 text-sm font-semibold text-white transition hover:bg-charcoal-dark disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-charcoal bg-charcoal px-4 py-2 text-sm font-semibold text-white transition hover:bg-charcoal-dark disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Download className="h-4 w-4" />
                 Download
@@ -257,7 +257,7 @@ function FileCard({ file, requestId }: { file: DrawingRequestFile; requestId: st
           role="dialog"
           aria-modal="true"
         >
-          <div className="flex h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-divider bg-surface-raised shadow-card-hover">
+          <div className="flex h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-divider bg-surface-raised shadow-card-hover">
             <div className="flex items-center justify-between border-b border-divider px-4 py-3">
               <p className="min-w-0 truncate text-sm font-semibold text-charcoal">{originalName}</p>
               <button

@@ -146,7 +146,7 @@ export default function DrawingRequestListPage() {
         )}
 
         {!collection.loading && !collection.error && collection.rows.length > 0 && (
-          <div className="overflow-hidden rounded-xl border border-divider bg-surface-raised shadow-sm">
+          <div className="overflow-hidden rounded-3xl border border-divider bg-surface-raised shadow-sm">
             <table className="min-w-full border-collapse text-left">
               <thead className="border-b border-divider bg-surface-subtle">
                 <tr>

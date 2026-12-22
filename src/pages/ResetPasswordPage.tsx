@@ -29,7 +29,7 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50">
-      <div className="w-full max-w-md p-6 bg-white rounded shadow">
+      <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow">
         <h2 className="text-xl font-semibold mb-4">Reset password</h2>
         {success ? (
           <div>Password reset. Redirecting to login...</div>
@@ -40,7 +40,7 @@ export default function ResetPasswordPage() {
               <input
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 block w-full rounded border px-3 py-2"
+                className="mt-1 block w-full rounded-2xl border px-3 py-2"
                 type="password"
                 required
               />
@@ -50,14 +50,14 @@ export default function ResetPasswordPage() {
               <input
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                className="mt-1 block w-full rounded border px-3 py-2"
+                className="mt-1 block w-full rounded-2xl border px-3 py-2"
                 type="password"
                 required
               />
             </label>
             {error && <div className="text-red-600 mt-3">{error}</div>}
             <div className="mt-6">
-              <button className="w-full bg-brand-600 text-white py-2 rounded">
+              <button className="w-full bg-brand-600 text-white py-2 rounded-2xl">
                 Reset password
               </button>
             </div>

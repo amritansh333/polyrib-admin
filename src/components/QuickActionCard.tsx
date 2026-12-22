@@ -17,7 +17,7 @@ export default function QuickActionCard({
     <Card as="button" interactive className="group w-full p-4 text-left" onClick={onClick}>
       <div className="flex items-start gap-3">
         {icon && (
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-primary/10 text-primary">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             {icon}
           </div>
         )}

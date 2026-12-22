@@ -1,189 +1,36 @@
 import React from 'react';
 import { Edit } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import PageHeader from '../components/PageHeader';
-import PageContainer from '../components/PageContainer';
-import DashboardCard from '../components/DashboardCard';
-import Button from '../components/Button';
-import StatusBadge from '../components/StatusBadge';
-import EmptyState from '../components/EmptyState';
-import LoadingSkeleton from '../components/LoadingSkeleton';
 import useResourceItem from '../hooks/useResourceItem';
 import { resolveAdminAssetUrl } from '../lib/assetUrl';
-import type { DataEntity } from '../types/admin';
 
 export default function BrandDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { item, loading, error } = useResourceItem('brands', id);
+  const brand = item as any;
+  if (loading) return <div className="p-6 text-sm text-muted-foreground">Loading brand...</div>;
+  if (error) return <div className="m-6 rounded-3xl border border-red-200 bg-red-50 p-4 text-red-700">{error}</div>;
+  if (!brand) return <div className="m-6 rounded-3xl border border-divider bg-white p-8 text-center">Brand not found.</div>;
+  const images = Array.isArray(brand.images) ? brand.images : [];
+  const subCategory = brand.subCategory;
+  const materials = Array.isArray(brand.materials) ? brand.materials : [];
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Brand Portfolio"
-        title={item?.name ?? 'Brand'}
-        description={
-          Array.isArray(item?.descriptionArray)
-            ? item?.descriptionArray.join(' ')
-            : (item?.description ?? 'Brand details.')
-        }
-        breadcrumbs={[
-          { to: '/dashboard', label: 'Admin' },
-          { to: '/brands', label: 'Brands' },
-          { to: `/brands/${id}`, label: id ?? 'Record' },
-        ]}
-        action={
-          item && (
-            <Button type="button" onClick={() => navigate(`/brands/${item.id}/edit`)}>
-              <Edit />
-              Edit
-            </Button>
-          )
-        }
-        meta={
-          item && (
-            <StatusBadge tone={item.status === 'Published' ? 'green' : 'neutral'}>
-              {item.status ||
-                (item.isVisible === false
-                  ? 'Draft'
-                  : item.isVisible === true
-                    ? 'Published'
-                    : 'Unknown')}
-            </StatusBadge>
-          )
-        }
-      />
-
-      <PageContainer>
-        {loading && <LoadingSkeleton className="h-80 w-full" />}
-        {error && <EmptyState title="Unable to load brand" description={error} />}
-        {!loading && !item && (
-          <EmptyState title="Brand not found" description="The requested brand is unavailable." />
-        )}
-
-        {item && (
-          <div className="grid gap-6 xl:grid-cols-3">
-            <DashboardCard title="Brand details" className="xl:col-span-2">
-              <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
-                <DetailRow label="ID" value={item.id} />
-                <DetailRow label="Name" value={item.name || '-'} />
-                <DetailRow label="Slug" value={item.slug || '-'} />
-                <DetailRow label="Experience" value={item.experience || '-'} />
-                <DetailRow
-                  label="Order"
-                  value={item.order !== undefined ? String(item.order) : '-'}
-                />
-                <DetailRow
-                  label="Visible"
-                  value={item.isVisible === undefined ? '-' : String(item.isVisible)}
-                />
-                <DetailRow label="Created at" value={formatDate(item.createdAt)} />
-                <DetailRow label="Updated at" value={formatDate(item.updatedAt)} />
-              </dl>
-            </DashboardCard>
-
-            <DashboardCard title="Image preview">
-              {item.image ? (
-                <img
-                  src={resolveAdminAssetUrl(item.image)}
-                  alt={item.name ?? 'Brand image'}
-                  className="h-64 w-full rounded-3xl object-cover"
-                />
-              ) : (
-                <div className="flex h-64 items-center justify-center rounded-3xl border border-divider bg-surface-subtle text-sm text-charcoal-light">
-                  No image available
-                </div>
-              )}
-            </DashboardCard>
-
-            <DashboardCard title="Description" className="xl:col-span-2">
-              {Array.isArray(item.descriptionArray) ? (
-                <div className="space-y-4">
-                  {item.descriptionArray.map((line, index) => (
-                    <p
-                      key={index}
-                      className="whitespace-pre-wrap text-sm leading-6 text-charcoal-light"
-                    >
-                      {line}
-                    </p>
-                  ))}
-                </div>
-              ) : (
-                <p className="whitespace-pre-wrap text-sm leading-6 text-charcoal-light">
-                  {item.description || 'No description available.'}
-                </p>
-              )}
-            </DashboardCard>
-
-            <DashboardCard title="Relationships">
-              <div className="space-y-6">
-                <div>
-                  <p className="section-label">Subcategory</p>
-                  {item.subCategory ? (
-                    <div className="mt-2 rounded-3xl border border-divider bg-surface-raised p-4 text-sm text-charcoal">
-                      {typeof item.subCategory === 'string' ? (
-                        item.subCategory
-                      ) : (
-                        <>
-                          <p className="font-semibold text-charcoal">
-                            {item.subCategory.name || '-'}
-                          </p>
-                          <p className="text-sm text-charcoal-light">
-                            {item.subCategory.slug || '-'}
-                          </p>
-                          <p className="mt-2 text-xs text-muted-foreground">
-                            ID: {item.subCategory.id || '-'}
-                          </p>
-                        </>
-                      )}
-                    </div>
-                  ) : (
-                    <p className="mt-2 text-sm text-charcoal-light">No subcategory assigned.</p>
-                  )}
-                </div>
-
-                <div>
-                  <p className="section-label">Materials</p>
-                  {Array.isArray(item.materials) && item.materials.length > 0 ? (
-                    <ul className="mt-2 space-y-2">
-                      {item.materials.map((material, index) => (
-                        <li
-                          key={index}
-                          className="rounded-3xl border border-divider bg-surface-raised px-3 py-2 text-sm text-charcoal"
-                        >
-                          {typeof material === 'string'
-                            ? material
-                            : `${material.name || 'Unknown'}${material.slug ? ` (${material.slug})` : ''}`}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="mt-2 text-sm text-charcoal-light">No materials assigned.</p>
-                  )}
-                </div>
-              </div>
-            </DashboardCard>
-          </div>
-        )}
-      </PageContainer>
-    </>
-  );
-}
-
-function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="bg-surface-raised p-4">
-      <dt className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-        {label}
-      </dt>
-      <dd className="mt-1 text-sm font-semibold text-charcoal">{value}</dd>
+    <div className="space-y-5 p-4 md:p-6">
+      <div className="flex items-end justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-primary">Brand Portfolio</p><h1 className="mt-1 text-2xl font-bold text-charcoal">{brand.name}</h1></div><button className="inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-2 text-sm font-semibold text-white" onClick={() => navigate(`/brands/${brand.id}/edit`)}><Edit className="h-4 w-4" /> Edit</button></div>
+      <section className="grid gap-4 lg:grid-cols-3">
+        <div className="rounded-3xl border border-divider bg-white p-5 lg:col-span-2"><h2 className="mb-4 text-sm font-bold uppercase tracking-widest">Basic Information</h2><dl className="grid gap-3 sm:grid-cols-2"><Row label="Name" value={brand.name} /><Row label="Slug" value={brand.slug} /><Row label="Experience" value={brand.experience} /><Row label="Order" value={brand.order} /><Row label="Created" value={formatDate(brand.createdAt)} /><Row label="Updated" value={formatDate(brand.updatedAt)} /><Row label="ID" value={brand.id} /></dl></div>
+        <div className="rounded-3xl border border-divider bg-white p-5"><h2 className="mb-4 text-sm font-bold uppercase tracking-widest">Description</h2><p className="whitespace-pre-wrap text-sm leading-6 text-charcoal-light">{brand.description || 'No description available.'}</p></div>
+      </section>
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-3xl border border-divider bg-white p-5"><h2 className="mb-4 text-sm font-bold uppercase tracking-widest">Subcategory</h2>{subCategory ? <button className="w-full rounded-2xl border border-divider p-4 text-left" onClick={() => subCategory.id && navigate(`/subcategories/${subCategory.id}`)}><p className="font-semibold">{typeof subCategory === 'object' ? subCategory.name : subCategory}</p>{typeof subCategory === 'object' && subCategory.slug && <p className="text-xs text-muted-foreground">/{subCategory.slug}</p>}</button> : <p className="text-sm text-muted-foreground">No subcategory assigned.</p>}</div>
+        <div className="rounded-3xl border border-divider bg-white p-5"><h2 className="mb-4 text-sm font-bold uppercase tracking-widest">Materials</h2>{materials.length ? <ul className="space-y-2">{materials.map((material: any, index: number) => <li key={material.id || material._id || index} className="rounded-2xl border border-divider p-3 text-sm">{typeof material === 'object' ? `${material.name || '-'}${material.slug ? ` (${material.slug})` : ''}` : String(material)}</li>)}</ul> : <p className="text-sm text-muted-foreground">No materials assigned.</p>}</div>
+      </section>
+      <section className="rounded-3xl border border-divider bg-white p-5"><h2 className="mb-4 text-sm font-bold uppercase tracking-widest">Brand Images</h2>{images.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{images.map((image: any) => <article key={image.id} className="overflow-hidden rounded-3xl border border-divider"><img src={resolveAdminAssetUrl(image.url)} alt={image.alt || brand.name} className="h-44 w-full object-contain p-2" /><dl className="grid gap-2 p-3 text-xs"><Row label="Filename" value={image.filename} /><Row label="Alt" value={image.alt} /><Row label="Format" value={image.format} /><Row label="MIME" value={image.mimeType} /><Row label="Size" value={formatSize(image.size)} /><Row label="Dimensions" value={image.width || image.height ? `${image.width ?? '-'} x ${image.height ?? '-'}` : '-'} /><Row label="Order" value={image.order} /><Row label="Sort order" value={image.sortOrder} /><Row label="Primary" value={image.id === brand.primaryImageId || image.isPrimary ? 'Yes' : 'No'} /><Row label="Created" value={formatDate(image.createdAt)} /><div className="sm:col-span-2 break-all"><b>URL:</b> {image.url || '-'}</div></dl></article>)}</div> : <p className="text-sm text-muted-foreground">No images available.</p>}</section>
     </div>
   );
 }
-
-function formatDate(value?: string) {
-  if (!value) return '-';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
+function Row({ label, value }: { label: string; value: unknown }) { return <div className="rounded-2xl bg-surface-subtle p-3"><dt className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{label}</dt><dd className="mt-1 break-words text-sm font-semibold">{value === null || value === undefined || value === '' ? '-' : String(value)}</dd></div>; }
+function formatSize(value: unknown) { const bytes = Number(value || 0); return bytes ? `${(bytes / 1024).toFixed(1)} KB` : '-'; }
+function formatDate(value: unknown) { if (!value) return '-'; const date = new Date(String(value)); return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString(); }

@@ -16,7 +16,7 @@ export default function Card({
   return (
     <Component
       className={clsx(
-        'border border-border bg-surface-raised text-foreground shadow-card',
+        'rounded-3xl border border-border bg-surface-raised text-foreground shadow-card',
         interactive &&
           'transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card-hover',
         className

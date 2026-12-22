@@ -54,9 +54,6 @@ const permissionMap: Record<Role, Permission[]> = {
     'drawingRequests.update',
     'drawingRequests.delete',
     'drawingRequests.download',
-    'catalogRequests.read',
-    'catalogRequests.update',
-    'catalogRequests.delete',
   ],
   content_manager: [
     'dashboard.view',

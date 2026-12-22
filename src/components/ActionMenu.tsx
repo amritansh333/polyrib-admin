@@ -37,14 +37,14 @@ export default function ActionMenu({
         aria-label="Open actions"
         aria-expanded={open}
         onClick={() => setOpen((state) => !state)}
-        className="flex h-9 w-9 items-center justify-center border border-border bg-surface text-charcoal-light transition-colors hover:border-primary hover:text-primary"
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-charcoal-light transition-colors hover:border-primary hover:text-primary"
       >
         <MoreHorizontal className="h-4 w-4" />
       </button>
       {open && (
         <div
           className={clsx(
-            'absolute top-10 z-20 min-w-44 border border-border bg-surface-raised py-1 shadow-card-hover',
+            'absolute top-10 z-20 min-w-44 overflow-hidden rounded-2xl border border-border bg-surface-raised py-1 shadow-card-hover',
             align === 'right' ? 'right-0' : 'left-0'
           )}
         >

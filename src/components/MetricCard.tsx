@@ -16,7 +16,7 @@ export default function MetricCard({
     <Card className="p-4">
       <div className="flex items-center gap-3">
         {icon && (
-          <div className="flex h-9 w-9 items-center justify-center bg-primary/10 text-primary">
+          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             {icon}
           </div>
         )}

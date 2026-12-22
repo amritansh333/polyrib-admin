@@ -96,7 +96,7 @@ export default function EnquiryDetailPage() {
         {displayItem && (
           <div className="grid gap-6 xl:grid-cols-3">
             <DashboardCard title="Contact Information" className="xl:col-span-2">
-              <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
+              <dl className="grid gap-px overflow-hidden rounded-2xl border border-divider bg-divider sm:grid-cols-2">
                 <DetailRow
                   label="Full Name"
                   value={displayItem.fullName || displayItem.name || '-'}
@@ -133,7 +133,7 @@ export default function EnquiryDetailPage() {
             </DashboardCard>
 
             <DashboardCard title="Status">
-              <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-1">
+              <dl className="grid gap-px overflow-hidden rounded-2xl border border-divider bg-divider sm:grid-cols-1">
                 <DetailRow
                   label="Current Status"
                   value={

@@ -72,7 +72,7 @@ export default function EnquiryFormPage() {
         {item && (
           <form onSubmit={handleSaveStatus} className="space-y-6">
             <DashboardCard title="Contact Information">
-              <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
+              <dl className="grid gap-px overflow-hidden rounded-2xl border border-divider bg-divider sm:grid-cols-2">
                 <DetailRow label="Full Name" value={item.fullName || item.name || '-'} />
                 <DetailRow label="Company" value={item.company || '-'} />
                 <DetailRow label="Email" value={item.email || '-'} />

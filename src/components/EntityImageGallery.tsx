@@ -186,7 +186,7 @@ export default function EntityImageGallery({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <label className="cursor-pointer border border-primary/30 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary">
+        <label className="cursor-pointer rounded-2xl border border-primary/30 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary">
           Upload images
           <input
             className="hidden"
@@ -212,12 +212,12 @@ export default function EntityImageGallery({
           {pendingFiles.map((file) => (
             <div
               key={`${file.name}-${file.size}-${file.lastModified}`}
-              className="border border-border bg-white p-2"
+              className="overflow-hidden rounded-3xl border border-border bg-white p-2"
             >
               <img
                 src={URL.createObjectURL(file)}
                 alt={file.name}
-                className="h-32 w-full object-contain"
+                className="h-32 w-full rounded-2xl object-contain"
               />
               <p className="mt-2 truncate text-xs font-semibold">{file.name}</p>
               <p className="text-[11px] text-muted-foreground">
@@ -231,11 +231,11 @@ export default function EntityImageGallery({
       {gallery.length > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {gallery.map((image, index) => (
-            <div key={image.id} className="border border-border bg-white p-2">
+            <div key={image.id} className="overflow-hidden rounded-3xl border border-border bg-white p-2">
               <img
                 src={resolveAdminAssetUrl(image.url)}
                 alt={image.filename}
-                className="h-32 w-full object-contain"
+                className="h-32 w-full rounded-2xl object-contain"
                 loading="lazy"
               />
               <p className="mt-2 truncate text-xs font-semibold" title={image.filename}>
@@ -261,7 +261,7 @@ export default function EntityImageGallery({
                       void updateAlt(image.id);
                     }
                   }}
-                  className="mt-1 w-full border border-divider px-2 py-1 text-xs"
+                  className="mt-1 w-full rounded-2xl border border-divider px-2 py-1 text-xs"
                 />
               </label>
               <div className="mt-2 flex flex-wrap gap-1">
@@ -269,7 +269,7 @@ export default function EntityImageGallery({
                   type="button"
                   disabled={busy || index === 0}
                   onClick={() => void move(index, -1)}
-                  className="border px-2 py-1 text-xs"
+                  className="rounded-2xl border px-2 py-1 text-xs"
                 >
                   Left
                 </button>
@@ -277,7 +277,7 @@ export default function EntityImageGallery({
                   type="button"
                   disabled={busy || index === gallery.length - 1}
                   onClick={() => void move(index, 1)}
-                  className="border px-2 py-1 text-xs"
+                  className="rounded-2xl border px-2 py-1 text-xs"
                 >
                   Right
                 </button>
@@ -285,7 +285,7 @@ export default function EntityImageGallery({
                   type="button"
                   disabled={busy}
                   onClick={() => void setPrimary(image.id)}
-                  className={`border px-2 py-1 text-xs ${primaryId === image.id ? 'border-primary bg-primary/10 text-primary' : ''}`}
+                  className={`rounded-2xl border px-2 py-1 text-xs ${primaryId === image.id ? 'border-primary bg-primary/10 text-primary' : ''}`}
                 >
                   {primaryId === image.id ? 'Primary' : 'Set primary'}
                 </button>
@@ -293,7 +293,7 @@ export default function EntityImageGallery({
                   type="button"
                   disabled={busy}
                   onClick={() => void remove(image.id)}
-                  className="border border-red-300 px-2 py-1 text-xs text-red-600"
+                  className="rounded-2xl border border-red-300 px-2 py-1 text-xs text-red-600"
                 >
                   Delete
                 </button>

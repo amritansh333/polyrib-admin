@@ -18,11 +18,11 @@ export default function EmptyState({
   return (
     <div
       className={clsx(
-        'border border-dashed border-border bg-surface-subtle px-6 py-10 text-center',
+        'rounded-3xl border border-dashed border-border bg-surface-subtle px-6 py-10 text-center',
         className
       )}
     >
-      <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center bg-primary/10 text-primary">
+      <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
         {icon ?? <PackageOpen className="h-5 w-5" strokeWidth={1.8} />}
       </div>
       <h3 className="font-heading text-lg font-semibold text-charcoal">{title}</h3>

@@ -121,7 +121,7 @@ function FileUploadField({
       <span className="mb-1.5 block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
         {label}
       </span>
-      <span className="flex min-h-28 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-border bg-surface-subtle px-4 py-6 text-center transition-colors hover:border-primary">
+      <span className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-surface-subtle px-4 py-6 text-center transition-colors hover:border-primary">
         <Icon className="mb-2 h-6 w-6 text-primary" />
         <span className="text-sm font-semibold text-charcoal">
           {value ? value.name : type === 'image' ? 'Upload product image' : 'Upload technical file'}

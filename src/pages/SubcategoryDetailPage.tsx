@@ -115,7 +115,7 @@ export default function SubcategoryDetailPage() {
       <PageContainer>
         <div className="grid gap-6 xl:grid-cols-3">
           <DashboardCard title="Subcategory Overview" className="xl:col-span-2">
-            <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
+            <dl className="grid gap-px overflow-hidden rounded-2xl border border-divider bg-divider sm:grid-cols-2">
               <DetailRow label="ID" value={itm._id ?? itm.id ?? '-'} />
               <DetailRow label="Name" value={itm.name ?? '-'} />
               <DetailRow label="Slug" value={itm.slug ?? '-'} />
@@ -137,36 +137,31 @@ export default function SubcategoryDetailPage() {
           </DashboardCard>
 
           <DashboardCard title="Media">
-            {itm.image ? (
-              <a
-                href={resolveAdminAssetUrl(itm.image)}
-                target="_blank"
-                rel="noreferrer"
-                className="block"
-              >
-                <img
-                  src={resolveAdminAssetUrl(itm.image)}
-                  alt={itm.name ?? 'Image'}
-                  className="h-64 w-full rounded-3xl object-cover"
-                />
-              </a>
+            {Array.isArray(itm.images) && itm.images.length > 0 ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {itm.images.map((image: any) => (
+                  <article key={image.id} className="overflow-hidden rounded-3xl border border-divider">
+                    <img src={resolveAdminAssetUrl(image.url)} alt={image.alt || itm.name || 'Image'} className="h-48 w-full object-cover" />
+                    <dl className="grid gap-2 p-3 text-xs">
+                      <DetailRow label="Filename" value={image.filename} />
+                      <DetailRow label="Alt text" value={image.alt} />
+                      <DetailRow label="Format" value={image.format} />
+                      <DetailRow label="MIME type" value={image.mimeType} />
+                      <DetailRow label="Size" value={image.size ? `${(Number(image.size) / 1024).toFixed(1)} KB` : '-'} />
+                      <DetailRow label="Dimensions" value={image.width || image.height ? `${image.width ?? '-'} x ${image.height ?? '-'}` : '-'} />
+                      <DetailRow label="Order" value={image.order} />
+                      <DetailRow label="Sort order" value={image.sortOrder} />
+                      <DetailRow label="Primary" value={image.id === itm.primaryImageId || image.isPrimary ? 'Yes' : 'No'} />
+                      <DetailRow label="Created" value={formatDate(image.createdAt)} />
+                      <div className="break-all"><b>URL:</b> {image.url || '-'}</div>
+                    </dl>
+                  </article>
+                ))}
+              </div>
+            ) : itm.image ? (
+              <img src={resolveAdminAssetUrl(itm.image)} alt={itm.name ?? 'Image'} className="h-64 w-full rounded-3xl object-cover" />
             ) : (
-              <div className="flex h-64 items-center justify-center rounded-3xl border border-divider bg-surface-subtle text-sm text-charcoal-light">
-                No image available
-              </div>
-            )}
-            {itm.image && (
-              <div className="mt-3 flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => window.open(resolveAdminAssetUrl(itm.image), '_blank')}
-                >
-                  <ExternalLink />
-                  Open image
-                </Button>
-                <div className="text-sm text-muted-foreground">{itm.image}</div>
-              </div>
+              <div className="flex h-64 items-center justify-center rounded-3xl border border-divider bg-surface-subtle text-sm text-charcoal-light">No image available</div>
             )}
           </DashboardCard>
 
@@ -214,6 +209,22 @@ export default function SubcategoryDetailPage() {
               </ul>
             ) : (
               <p className="text-sm text-charcoal-light">No applications listed.</p>
+            )}
+          </DashboardCard>
+
+          <DashboardCard title="Materials">
+            {Array.isArray(itm.materials) && itm.materials.length > 0 ? (
+              <ul className="space-y-2">
+                {itm.materials.map((material: any, idx: number) => (
+                  <li key={material?.id ?? material?._id ?? idx} className="rounded-3xl border border-divider bg-surface-raised px-3 py-2 text-sm text-charcoal">
+                    {typeof material === 'object'
+                      ? `${material.name || '-'}${material.slug ? ` (${material.slug})` : ''}`
+                      : String(material)}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-charcoal-light">No materials available.</p>
             )}
           </DashboardCard>
 

@@ -20,7 +20,7 @@ const Input = React.forwardRef<HTMLInputElement, Props>(function Input(
       <input
         ref={ref}
         className={clsx(
-          'block h-10 w-full border border-border bg-surface px-3 text-sm text-charcoal outline-none transition-all duration-200 placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 dark:text-foreground',
+          'block h-10 w-full rounded-2xl border border-border bg-surface px-3 text-sm text-charcoal outline-none transition-all duration-200 placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 dark:text-foreground',
           className
         )}
         {...rest}

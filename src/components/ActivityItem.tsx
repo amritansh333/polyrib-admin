@@ -16,7 +16,7 @@ export default function ActivityItem({
 }) {
   return (
     <div className="flex gap-3 border-b border-divider py-3 last:border-b-0">
-      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center bg-primary/10 text-primary">
+      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
         {icon}
       </div>
       <div className="min-w-0 flex-1">

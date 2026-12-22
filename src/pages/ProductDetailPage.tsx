@@ -105,7 +105,7 @@ export default function ProductDetailPage() {
       <PageContainer>
         <div className="grid gap-6 xl:grid-cols-3">
           <DashboardCard title="Product Overview" className="xl:col-span-2">
-            <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
+            <dl className="grid gap-px overflow-hidden rounded-2xl border border-divider bg-divider sm:grid-cols-2">
               <DetailRow label="ID" value={String(product.id ?? '-')} />
               <DetailRow label="Name" value={product.name ?? '-'} />
               <DetailRow label="Slug" value={product.slug ?? '-'} />

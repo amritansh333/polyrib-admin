@@ -46,7 +46,7 @@ export default function ResourceDetailPage({ config }: { config: ResourceConfig 
         {item && (
           <div className="grid gap-6 xl:grid-cols-3">
             <DashboardCard title="Record details" className="xl:col-span-2">
-              <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
+              <dl className="grid gap-px overflow-hidden rounded-2xl border border-divider bg-divider sm:grid-cols-2">
                 <DetailRow label="ID" value={item.id} />
                 <DetailRow label="Name" value={item.name || '-'} />
                 <DetailRow label="Company" value={item.company || '-'} />

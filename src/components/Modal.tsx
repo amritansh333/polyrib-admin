@@ -21,7 +21,7 @@ export default function Modal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/55 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg border border-border bg-surface-raised shadow-card-hover">
+      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-hover">
         <div className="flex items-start justify-between gap-4 border-b border-divider p-5">
           <div>
             <h2 className="font-heading text-xl font-semibold text-charcoal">{title}</h2>
@@ -30,7 +30,7 @@ export default function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center border border-border text-charcoal-light transition-colors hover:border-primary hover:text-primary"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-charcoal-light transition-colors hover:border-primary hover:text-primary"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />

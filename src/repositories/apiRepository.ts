@@ -28,7 +28,6 @@ const connectedResources = new Set([
   'news-events',
   'drawing-requests',
   'industries',
-  'catalogrequests',
 ]);
 
 const bulkDeleteResources = new Set([
@@ -87,7 +86,6 @@ export const apiRepository: ResourceRepository = {
       case 'blog':
       case 'news-events':
       case 'industries':
-      case 'catalogrequests':
       case 'enquiries':
       case 'leads':
       case 'drawing-requests':
@@ -225,12 +223,33 @@ function adminResourcePath(resourceKey: string) {
 }
 
 function toAdminQueryParams(params: ResourceListParams) {
+  const extra = params as ResourceListParams & {
+    experience?: string;
+    category?: string;
+    subCategory?: string;
+    brand?: string;
+    material?: string;
+    industry?: string;
+    isVisible?: string | boolean;
+  };
   return {
     search: params.query || undefined,
     status: params.status && params.status !== 'all' ? params.status : undefined,
     activity: params.activity && params.activity !== 'all' ? params.activity : undefined,
     page: params.page ?? 1,
     limit: params.pageSize ?? 8,
+    experience: extra.experience && extra.experience !== 'all' ? extra.experience : undefined,
+    category: extra.category && extra.category !== 'all' ? extra.category : undefined,
+    subCategory: extra.subCategory && extra.subCategory !== 'all' ? extra.subCategory : undefined,
+    brand: extra.brand && extra.brand !== 'all' ? extra.brand : undefined,
+    material: extra.material && extra.material !== 'all' ? extra.material : undefined,
+    industry: extra.industry && extra.industry !== 'all' ? extra.industry : undefined,
+    isVisible:
+      typeof extra.isVisible === 'boolean'
+        ? String(extra.isVisible)
+        : extra.isVisible && extra.isVisible !== 'all'
+          ? extra.isVisible
+          : undefined,
     sort:
       params.sortKey && params.sortDirection
         ? `${String(params.sortKey)}:${params.sortDirection}`

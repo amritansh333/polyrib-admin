@@ -23,7 +23,7 @@ export default function ManufacturingCapabilitiesListPage() {
     <PageContainer>
       <PageHeader eyebrow="Website Content" title="Manufacturing Capabilities" />
       <div className="mb-6">
-        <Link to="/manufacturing-capabilities/new" className="btn">
+        <Link to="/manufacturing-capabilities/new" className="btn rounded-2xl">
           New Capability
         </Link>
       </div>
@@ -35,7 +35,7 @@ export default function ManufacturingCapabilitiesListPage() {
           {items.map((item) => (
             <div
               key={item._id}
-              className="border border-border bg-card p-4 flex items-center justify-between"
+              className="flex items-center justify-between rounded-3xl border border-border bg-card p-4"
             >
               <div>
                 <h3 className="font-semibold">{item.title}</h3>

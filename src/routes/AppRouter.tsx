@@ -32,9 +32,6 @@ import IndustryFormPage from '../pages/IndustryFormPage';
 import DrawingRequestListPage from '../pages/DrawingRequestListPage';
 import DrawingRequestDetailPage from '../pages/DrawingRequestDetailPage';
 import DrawingRequestFormPage from '../pages/DrawingRequestFormPage';
-import CatalogRequestListPage from '../pages/CatalogRequestListPage';
-import CatalogRequestDetailPage from '../pages/CatalogRequestDetailPage';
-import CatalogRequestFormPage from '../pages/CatalogRequestFormPage';
 import BrandListPage from '../pages/BrandListPage';
 import BrandDetailPage from '../pages/BrandDetailPage';
 import BrandFormPage from '../pages/BrandFormPage';
@@ -63,6 +60,26 @@ export default function AppRouter() {
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
       <Route path="/dashboard" element={withAdmin(<HomePage />)} />
+      <Route
+        path="/events"
+        element={withAdmin(<NewsEventListPage />)}
+      />
+      <Route
+        path="/events/create"
+        element={withAdmin(<NewsEventFormPage mode="create" />)}
+      />
+      <Route
+        path="/events/:id"
+        element={withAdmin(<NewsEventDetailPage />)}
+      />
+      <Route
+        path="/events/:id/edit"
+        element={withAdmin(<NewsEventFormPage mode="edit" />)}
+      />
+      <Route path="/news-events" element={withAdmin(<NewsEventListPage />)} />
+      <Route path="/news-events/new" element={withAdmin(<NewsEventFormPage mode="create" />)} />
+      <Route path="/news-events/:id" element={withAdmin(<NewsEventDetailPage />)} />
+      <Route path="/news-events/:id/edit" element={withAdmin(<NewsEventFormPage mode="edit" />)} />
       <Route path="/brochures" element={withAdmin(<BrochuresPage />)} />
       <Route
         path="/manufacturing-capabilities"
@@ -75,22 +92,6 @@ export default function AppRouter() {
       <Route
         path="/manufacturing-capabilities/:id/edit"
         element={withAdmin(<ManufacturingCapabilityFormPage mode="edit" />)}
-      />
-      <Route path="/catalogrequests" element={withAdmin(<CatalogRequestListPage />)} />
-      <Route
-        key="/catalogrequests/new"
-        path="/catalogrequests/new"
-        element={withAdmin(<CatalogRequestFormPage mode="create" />)}
-      />
-      <Route
-        key="/catalogrequests/:id"
-        path="/catalogrequests/:id"
-        element={withAdmin(<CatalogRequestDetailPage />)}
-      />
-      <Route
-        key="/catalogrequests/:id/edit"
-        path="/catalogrequests/:id/edit"
-        element={withAdmin(<CatalogRequestFormPage mode="edit" />)}
       />
       {resources.flatMap((config) => resourceRoutes(config))}
 

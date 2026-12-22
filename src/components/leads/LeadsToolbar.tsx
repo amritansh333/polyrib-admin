@@ -32,7 +32,7 @@ export default function LeadsToolbar({
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Name, email, mobile, company or product"
-            className="h-10 w-full rounded-md border border-divider bg-white pl-9 pr-3 text-sm text-charcoal outline-none focus:border-primary"
+            className="h-10 w-full rounded-2xl border border-divider bg-white pl-9 pr-3 text-sm text-charcoal outline-none focus:border-primary"
           />
         </span>
       </label>
@@ -41,7 +41,7 @@ export default function LeadsToolbar({
         <select
           value={status}
           onChange={(event) => onStatusChange(event.target.value)}
-          className="h-10 rounded-md border border-divider bg-white px-3 text-sm text-charcoal"
+          className="h-10 rounded-2xl border border-divider bg-white px-3 text-sm text-charcoal"
         >
           <option value="all">All statuses</option>
           <option value="otp_requested">OTP requested</option>
@@ -54,7 +54,7 @@ export default function LeadsToolbar({
         <select
           value={activity}
           onChange={(event) => onActivityChange(event.target.value)}
-          className="h-10 rounded-md border border-divider bg-white px-3 text-sm text-charcoal"
+          className="h-10 rounded-2xl border border-divider bg-white px-3 text-sm text-charcoal"
         >
           <option value="all">All activity</option>
           <option value="viewed">Has viewed</option>

@@ -61,6 +61,14 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
     specifications: {} as Record<string, unknown>,
     downloads: [] as { label?: string; url?: string }[],
     seo: { metaTitle: '', metaDescription: '', keywords: [] as string[] },
+    machineComponentData: {
+      description: [] as string[],
+      applications: [] as string[],
+      specifications: {} as Record<string, unknown>,
+      downloads: [] as { label?: string; url?: string }[],
+      order: 99,
+      isVisible: true,
+    },
   });
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [saving, setSaving] = React.useState(false);
@@ -169,6 +177,27 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
         item.seo && typeof item.seo === 'object'
           ? item.seo
           : { metaTitle: '', metaDescription: '', keywords: [] },
+      machineComponentData:
+        itemAny?.machineComponentData && typeof itemAny.machineComponentData === 'object'
+          ? {
+              description: Array.isArray(itemAny.machineComponentData.description)
+                ? itemAny.machineComponentData.description
+                : [],
+              applications: Array.isArray(itemAny.machineComponentData.applications)
+                ? itemAny.machineComponentData.applications
+                : [],
+              specifications:
+                itemAny.machineComponentData.specifications &&
+                typeof itemAny.machineComponentData.specifications === 'object'
+                  ? itemAny.machineComponentData.specifications
+                  : {},
+              downloads: Array.isArray(itemAny.machineComponentData.downloads)
+                ? itemAny.machineComponentData.downloads
+                : [],
+              order: itemAny.machineComponentData.order ?? 99,
+              isVisible: itemAny.machineComponentData.isVisible ?? true,
+            }
+          : cur.machineComponentData,
     }));
   }, [item]);
 
@@ -265,6 +294,24 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
           ? values.downloads.filter((download: any) => download.label || download.url)
           : [],
         seo: values.seo || {},
+        machineComponentData: {
+          description: Array.isArray(values.machineComponentData?.description)
+            ? values.machineComponentData.description
+            : [],
+          applications: Array.isArray(values.machineComponentData?.applications)
+            ? values.machineComponentData.applications
+            : [],
+          specifications:
+            values.machineComponentData?.specifications &&
+            typeof values.machineComponentData.specifications === 'object'
+              ? values.machineComponentData.specifications
+              : {},
+          downloads: Array.isArray(values.machineComponentData?.downloads)
+            ? values.machineComponentData.downloads
+            : [],
+          order: Number(values.machineComponentData?.order ?? 99),
+          isVisible: Boolean(values.machineComponentData?.isVisible),
+        },
       };
 
       const created = await save(payload);
@@ -361,7 +408,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   Name
                 </label>
                 <input
-                  className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                  className="mt-1 block w-full rounded-2xl border border-divider px-3 py-2"
                   value={values.name}
                   onChange={(e) => updateField('name', e.target.value)}
                 />
@@ -375,7 +422,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   Slug
                 </label>
                 <input
-                  className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                  className="mt-1 block w-full rounded-2xl border border-divider px-3 py-2"
                   value={values.slug}
                   onChange={(e) => updateField('slug', e.target.value)}
                 />
@@ -389,7 +436,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   Category
                 </label>
                 <select
-                  className="mt-1 block w-full rounded border border-divider bg-white px-3 py-2"
+                  className="mt-1 block w-full rounded-2xl border border-divider bg-white px-3 py-2"
                   value={values.category}
                   onChange={(e) => updateField('category', e.target.value)}
                 >
@@ -407,7 +454,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   Subcategory
                 </label>
                 <select
-                  className="mt-1 block w-full rounded border border-divider bg-white px-3 py-2"
+                  className="mt-1 block w-full rounded-2xl border border-divider bg-white px-3 py-2"
                   value={values.subCategory}
                   onChange={(e) => updateField('subCategory', e.target.value)}
                 >
@@ -425,7 +472,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   Brand
                 </label>
                 <select
-                  className="mt-1 block w-full rounded border border-divider bg-white px-3 py-2"
+                  className="mt-1 block w-full rounded-2xl border border-divider bg-white px-3 py-2"
                   value={values.brand}
                   onChange={(e) => updateField('brand', e.target.value)}
                 >
@@ -443,7 +490,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   Experience
                 </label>
                 <select
-                  className="mt-1 block w-full rounded border border-divider bg-white px-3 py-2"
+                  className="mt-1 block w-full rounded-2xl border border-divider bg-white px-3 py-2"
                   value={values.experience}
                   onChange={(e) => updateField('experience', e.target.value)}
                 >
@@ -462,7 +509,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                 </label>
                 <input
                   type="number"
-                  className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                  className="mt-1 block w-full rounded-2xl border border-divider px-3 py-2"
                   value={values.order}
                   onChange={(e) => updateField('order', Number(e.target.value))}
                 />
@@ -473,7 +520,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   Path
                 </label>
                 <input
-                  className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                  className="mt-1 block w-full rounded-2xl border border-divider px-3 py-2"
                   value={values.path}
                   onChange={(e) => updateField('path', e.target.value)}
                 />
@@ -484,7 +531,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   Brochure
                 </label>
                 <select
-                  className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                  className="mt-1 block w-full rounded-2xl border border-divider px-3 py-2"
                   value={values.brochureId || ''}
                   onChange={(event) => updateField('brochureId', event.target.value || null)}
                 >
@@ -542,7 +589,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                       const next = e.target.value;
                       if (next) toggleMaterial(next);
                     }}
-                    className="block w-full rounded border border-divider bg-white px-3 py-2"
+                    className="block w-full rounded-2xl border border-divider bg-white px-3 py-2"
                   >
                     <option value="">Add material</option>
                     {materials.map((material) => (
@@ -585,7 +632,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                       const next = e.target.value;
                       if (next) toggleIndustry(next);
                     }}
-                    className="block w-full rounded border border-divider bg-white px-3 py-2"
+                    className="block w-full rounded-2xl border border-divider bg-white px-3 py-2"
                   >
                     <option value="">Add industry</option>
                     {industries.map((industry) => (
@@ -625,7 +672,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   {(values.description || []).map((value: string, index: number) => (
                     <div key={index} className="flex gap-2">
                       <input
-                        className="flex-1 rounded border border-divider px-3 py-2"
+                        className="flex-1 rounded-2xl border border-divider px-3 py-2"
                         value={value}
                         onChange={(e) =>
                           setValues((cur: any) => ({
@@ -659,7 +706,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   {(values.keyFeatures || []).map((value: string, index: number) => (
                     <div key={index} className="flex gap-2">
                       <input
-                        className="flex-1 rounded border border-divider px-3 py-2"
+                        className="flex-1 rounded-2xl border border-divider px-3 py-2"
                         value={value}
                         onChange={(e) =>
                           setValues((cur: any) => ({
@@ -693,7 +740,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   {(values.applications || []).map((value: string, index: number) => (
                     <div key={index} className="flex gap-2">
                       <input
-                        className="flex-1 rounded border border-divider px-3 py-2"
+                        className="flex-1 rounded-2xl border border-divider px-3 py-2"
                         value={value}
                         onChange={(e) =>
                           setValues((cur: any) => ({
@@ -728,7 +775,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                     ([key, value]: [string, any], index: number) => (
                       <div key={index} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
                         <input
-                          className="rounded border border-divider px-3 py-2"
+                          className="rounded-2xl border border-divider px-3 py-2"
                           placeholder="Key"
                           value={key}
                           onChange={(e) => {
@@ -742,7 +789,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                           }}
                         />
                         <input
-                          className="rounded border border-divider px-3 py-2"
+                          className="rounded-2xl border border-divider px-3 py-2"
                           placeholder="Value"
                           value={value ?? ''}
                           onChange={(e) =>
@@ -790,7 +837,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   {(values.downloads || []).map((download: any, index: number) => (
                     <div key={index} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
                       <input
-                        className="rounded border border-divider px-3 py-2"
+                        className="rounded-2xl border border-divider px-3 py-2"
                         placeholder="Label"
                         value={download.label ?? ''}
                         onChange={(e) =>
@@ -803,7 +850,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                         }
                       />
                       <input
-                        className="rounded border border-divider px-3 py-2"
+                        className="rounded-2xl border border-divider px-3 py-2"
                         placeholder="URL"
                         value={download.url ?? ''}
                         onChange={(e) =>
@@ -843,13 +890,13 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   SEO
                 </label>
                 <input
-                  className="mt-2 block w-full rounded border border-divider px-3 py-2"
+                  className="mt-2 block w-full rounded-2xl border border-divider px-3 py-2"
                   placeholder="Meta title"
                   value={values.seo?.metaTitle ?? ''}
                   onChange={(e) => updateField('seo.metaTitle', e.target.value)}
                 />
                 <textarea
-                  className="mt-2 block w-full rounded border border-divider px-3 py-2"
+                  className="mt-2 block w-full rounded-2xl border border-divider px-3 py-2"
                   placeholder="Meta description"
                   value={values.seo?.metaDescription ?? ''}
                   onChange={(e) => updateField('seo.metaDescription', e.target.value)}
@@ -861,7 +908,7 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                   {(values.seo?.keywords || []).map((keyword: string, index: number) => (
                     <div key={index} className="flex gap-2">
                       <input
-                        className="flex-1 rounded border border-divider px-3 py-2"
+                        className="flex-1 rounded-2xl border border-divider px-3 py-2"
                         value={keyword}
                         onChange={(e) =>
                           setValues((cur: any) => ({
@@ -911,6 +958,104 @@ export default function ProductFormPage({ mode }: { mode: 'create' | 'edit' }) {
                 </div>
               </div>
             </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Machine Component Data
+                </label>
+                <div className="mt-3 grid gap-4 rounded-2xl border border-divider p-4 md:grid-cols-2">
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground">Description</p>
+                    {(values.machineComponentData?.description || []).map((line: string, index: number) => (
+                      <div key={index} className="mt-2 flex gap-2">
+                        <input className="flex-1 rounded-2xl border border-divider px-3 py-2" value={line} onChange={(event) =>
+                          setValues((cur: any) => ({
+                            ...cur,
+                            machineComponentData: {
+                              ...cur.machineComponentData,
+                              description: cur.machineComponentData.description.map((value: string, i: number) =>
+                                i === index ? event.target.value : value
+                              ),
+                            },
+                          }))
+                        } />
+                        <button type="button" className="text-red-600" onClick={() =>
+                          setValues((cur: any) => ({
+                            ...cur,
+                            machineComponentData: {
+                              ...cur.machineComponentData,
+                              description: cur.machineComponentData.description.filter((_: string, i: number) => i !== index),
+                            },
+                          }))
+                        }>×</button>
+                      </div>
+                    ))}
+                    <button type="button" className="mt-2 text-sm text-primary" onClick={() =>
+                      setValues((cur: any) => ({
+                        ...cur,
+                        machineComponentData: {
+                          ...cur.machineComponentData,
+                          description: [...(cur.machineComponentData.description || []), ''],
+                        },
+                      }))
+                    }>Add description line</button>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground">Applications</p>
+                    {(values.machineComponentData?.applications || []).map((line: string, index: number) => (
+                      <div key={index} className="mt-2 flex gap-2">
+                        <input className="flex-1 rounded-2xl border border-divider px-3 py-2" value={line} onChange={(event) =>
+                          setValues((cur: any) => ({
+                            ...cur,
+                            machineComponentData: {
+                              ...cur.machineComponentData,
+                              applications: cur.machineComponentData.applications.map((value: string, i: number) =>
+                                i === index ? event.target.value : value
+                              ),
+                            },
+                          }))
+                        } />
+                        <button type="button" className="text-red-600" onClick={() =>
+                          setValues((cur: any) => ({
+                            ...cur,
+                            machineComponentData: {
+                              ...cur.machineComponentData,
+                              applications: cur.machineComponentData.applications.filter((_: string, i: number) => i !== index),
+                            },
+                          }))
+                        }>×</button>
+                      </div>
+                    ))}
+                    <button type="button" className="mt-2 text-sm text-primary" onClick={() =>
+                      setValues((cur: any) => ({
+                        ...cur,
+                        machineComponentData: {
+                          ...cur.machineComponentData,
+                          applications: [...(cur.machineComponentData.applications || []), ''],
+                        },
+                      }))
+                    }>Add application</button>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-muted-foreground">Order</label>
+                    <input type="number" className="mt-1 block w-full rounded-2xl border border-divider px-3 py-2" value={values.machineComponentData?.order ?? 99} onChange={(event) =>
+                      setValues((cur: any) => ({
+                        ...cur,
+                        machineComponentData: { ...cur.machineComponentData, order: Number(event.target.value) },
+                      }))
+                    } />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-muted-foreground">Visibility</label>
+                    <select className="mt-1 block w-full rounded-2xl border border-divider px-3 py-2" value={String(values.machineComponentData?.isVisible ?? true)} onChange={(event) =>
+                      setValues((cur: any) => ({
+                        ...cur,
+                        machineComponentData: { ...cur.machineComponentData, isVisible: event.target.value === 'true' },
+                      }))
+                    }><option value="true">Visible</option><option value="false">Hidden</option></select>
+                  </div>
+                </div>
+              </div>
 
             <div className="flex justify-end gap-3 border-t border-divider pt-4">
               <Button type="button" variant="outline" onClick={() => navigate('/products')}>

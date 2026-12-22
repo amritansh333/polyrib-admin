@@ -24,7 +24,7 @@ function BlogGalleryImage({ src, alt }: { src?: string | null; alt: string }) {
     <img
       src={resolvedSrc}
       alt={alt}
-      className="h-48 w-full rounded object-cover"
+      className="h-48 w-full rounded-3xl object-cover"
       onError={() => {
         if (hasFallback) {
           return;
@@ -133,7 +133,7 @@ export default function BlogDetailPage() {
           <div className="space-y-6">
             <div className="grid gap-6 lg:grid-cols-3">
               <DashboardCard title="Overview" className="lg:col-span-2">
-                <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
+                <dl className="grid gap-px overflow-hidden rounded-2xl border border-divider bg-divider sm:grid-cols-2">
                   {[
                     ['Title', blog.title],
                     ['Slug', blog.slug],
@@ -162,7 +162,7 @@ export default function BlogDetailPage() {
                     <img
                       src={featuredImageSrc}
                       alt={blog.title}
-                      className="mt-2 h-32 w-full rounded border border-border bg-surface-subtle object-cover"
+                      className="mt-2 h-32 w-full rounded-2xl border border-border bg-surface-subtle object-cover"
                       onError={() => {
                         if (featuredImageFailed) {
                           return;
@@ -240,7 +240,7 @@ export default function BlogDetailPage() {
                 <div className="space-y-6">
                   <p className="section-label">Sections</p>
                   {blog.sections.map((section, index) => (
-                    <div key={index} className="rounded border border-border bg-surface p-4">
+                    <div key={index} className="rounded-3xl border border-border bg-surface p-4">
                       <h3 className="text-sm font-semibold text-charcoal">{section.heading}</h3>
                       {section.paragraphs.map((paragraph, idx) => (
                         <p key={idx} className="mt-3 text-sm leading-6 text-charcoal">

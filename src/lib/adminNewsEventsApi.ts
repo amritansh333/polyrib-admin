@@ -28,8 +28,24 @@ export type AdminNewsEventPayload = {
 
 export async function listAdminNewsEvents(params: any) {
   const response = await api.get('/admin/news-events', {
-    params: { page: params.page ?? 1, limit: params.limit ?? 50 },
+    params: {
+      page: params.page ?? 1,
+      limit: params.limit ?? 50,
+      type: params.type,
+      status: params.status,
+      featured: params.featured,
+      search: params.search,
+      slug: params.slug,
+      location: params.location,
+      year: params.year,
+      sort: params.sort,
+    },
   });
+  return response.data.data;
+}
+
+export async function getAdminEventStats() {
+  const response = await api.get('/admin/news-events/stats');
   return response.data.data;
 }
 

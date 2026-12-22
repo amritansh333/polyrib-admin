@@ -157,7 +157,7 @@ export default function IndustryFormPage({ mode }: { mode: 'create' | 'edit' }) 
         {values[key].map((value: string, index: number) => (
           <div key={index} className="flex gap-2">
             <input
-              className="block w-full rounded border border-divider px-3 py-2"
+              className="block w-full rounded-2xl border border-divider px-3 py-2"
               value={value}
               onChange={(e) =>
                 setValues((c: any) => ({
@@ -246,7 +246,7 @@ export default function IndustryFormPage({ mode }: { mode: 'create' | 'edit' }) 
                   </label>
                   <input
                     type={type}
-                    className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                    className="mt-1 block w-full rounded-2xl border border-divider px-3 py-2"
                     value={values[key] ?? ''}
                     onChange={(e) =>
                       update(key, type === 'number' ? Number(e.target.value) : e.target.value)
@@ -267,7 +267,7 @@ export default function IndustryFormPage({ mode }: { mode: 'create' | 'edit' }) 
                   </label>
                   <textarea
                     rows={4}
-                    className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                    className="mt-1 block w-full rounded-2xl border border-divider px-3 py-2"
                     value={values[key]}
                     onChange={(e) => update(key, e.target.value)}
                   />
@@ -297,10 +297,10 @@ export default function IndustryFormPage({ mode }: { mode: 'create' | 'edit' }) 
                 {values.details.map((detail: Detail, index: number) => (
                   <div
                     key={index}
-                    className="mb-3 grid gap-2 rounded border border-divider p-3 md:grid-cols-3"
+                    className="mb-3 grid gap-2 rounded-2xl border border-divider p-3 md:grid-cols-3"
                   >
                     <input
-                      className="rounded border border-divider px-3 py-2"
+                      className="rounded-2xl border border-divider px-3 py-2"
                       placeholder="Product name"
                       value={detail.product.name}
                       onChange={(e) =>
@@ -313,7 +313,7 @@ export default function IndustryFormPage({ mode }: { mode: 'create' | 'edit' }) 
                       }
                     />
                     <input
-                      className="rounded border border-divider px-3 py-2"
+                      className="rounded-2xl border border-divider px-3 py-2"
                       placeholder="Uses (comma separated)"
                       value={detail.product.use.join(', ')}
                       onChange={(e) =>
@@ -337,7 +337,7 @@ export default function IndustryFormPage({ mode }: { mode: 'create' | 'edit' }) 
                     />
                     <div className="flex gap-2">
                       <input
-                        className="min-w-0 flex-1 rounded border border-divider px-3 py-2"
+                        className="min-w-0 flex-1 rounded-2xl border border-divider px-3 py-2"
                         placeholder="Product path"
                         value={detail.product.path}
                         onChange={(e) =>
@@ -387,7 +387,7 @@ export default function IndustryFormPage({ mode }: { mode: 'create' | 'edit' }) 
                 {values.materials.map((material: Material, index: number) => (
                   <div key={index} className="mb-2 flex gap-2">
                     <input
-                      className="flex-1 rounded border border-divider px-3 py-2"
+                      className="flex-1 rounded-2xl border border-divider px-3 py-2"
                       placeholder="Material name"
                       value={material.name}
                       onChange={(e) =>
@@ -400,7 +400,7 @@ export default function IndustryFormPage({ mode }: { mode: 'create' | 'edit' }) 
                       }
                     />
                     <input
-                      className="flex-1 rounded border border-divider px-3 py-2"
+                      className="flex-1 rounded-2xl border border-divider px-3 py-2"
                       placeholder="Material path"
                       value={material.path}
                       onChange={(e) =>
@@ -453,13 +453,13 @@ export default function IndustryFormPage({ mode }: { mode: 'create' | 'edit' }) 
                     {type === 'textarea' ? (
                       <textarea
                         rows={3}
-                        className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                        className="mt-1 block w-full rounded-2xl border border-divider px-3 py-2"
                         value={String(key === 'keywords' ? '' : (values.seo[key] ?? ''))}
                         onChange={(e) => update(`seo.${key}`, e.target.value)}
                       />
                     ) : (
                       <input
-                        className="mt-1 block w-full rounded border border-divider px-3 py-2"
+                        className="mt-1 block w-full rounded-2xl border border-divider px-3 py-2"
                         value={
                           key === 'keywords'
                             ? (values.seo.keywords || []).join(', ')

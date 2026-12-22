@@ -18,7 +18,7 @@ export default function Dropdown({ label, options, className, ...rest }: Dropdow
       <span className="relative block">
         <select
           className={clsx(
-            'h-10 w-full appearance-none border border-border bg-surface px-3 pr-9 text-sm font-medium text-charcoal outline-none transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/15 dark:text-foreground',
+            'h-10 w-full appearance-none rounded-2xl border border-border bg-surface px-3 pr-9 text-sm font-medium text-charcoal outline-none transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/15 dark:text-foreground',
             className
           )}
           {...rest}

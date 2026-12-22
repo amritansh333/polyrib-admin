@@ -18,13 +18,13 @@ export default function Toggle({
     >
       <span
         className={clsx(
-          'relative h-6 w-11 border transition-colors duration-200',
+          'relative h-6 w-11 rounded-full border transition-colors duration-200',
           checked ? 'border-primary bg-primary' : 'border-border bg-surface-muted'
         )}
       >
         <span
           className={clsx(
-            'absolute top-0.5 h-[18px] w-[18px] bg-white shadow-sm transition-transform duration-200',
+            'absolute top-0.5 h-[18px] w-[18px] rounded-full bg-white shadow-sm transition-transform duration-200',
             checked ? 'translate-x-5' : 'translate-x-0.5'
           )}
         />

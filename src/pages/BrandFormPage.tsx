@@ -25,6 +25,8 @@ export default function BrandFormPage({ mode }: { mode: 'create' | 'edit' }) {
     mode === 'edit' ? id : undefined
   );
   const [subcategories, setSubcategories] = React.useState<DataEntity[]>([]);
+  const [materials, setMaterials] = React.useState<DataEntity[]>([]);
+  const [materialIds, setMaterialIds] = React.useState<string[]>([]);
   const [values, setValues] = React.useState<FormValues>({
     name: '',
     slug: '',
@@ -32,6 +34,7 @@ export default function BrandFormPage({ mode }: { mode: 'create' | 'edit' }) {
     image: null,
     description: '',
     order: '99',
+    experience: 'semi_finished',
   });
   const [errors, setErrors] = React.useState<FormErrors>({});
   const [saving, setSaving] = React.useState(false);
@@ -45,7 +48,22 @@ export default function BrandFormPage({ mode }: { mode: 'create' | 'edit' }) {
         slug: item.slug ?? '',
         description: item.description ?? '',
         order: String((item as any).order ?? 99),
+        subCategory: typeof item.subCategory === 'object'
+          ? String((item.subCategory as any).id ?? (item.subCategory as any)._id ?? '')
+          : String(item.subCategory ?? ''),
+        experience: (item as any).experience ?? 'semi_finished',
       }));
+      setMaterialIds(
+        Array.isArray((item as any).materials)
+          ? (item as any).materials
+              .map((material: any) =>
+                typeof material === 'object'
+                  ? String(material.id ?? material._id ?? '')
+                  : String(material)
+              )
+              .filter(Boolean)
+          : []
+      );
     }
   }, [item]);
 
@@ -53,9 +71,13 @@ export default function BrandFormPage({ mode }: { mode: 'create' | 'edit' }) {
     let active = true;
     (async () => {
       try {
-        const list = await repository.list('subcategories', { pageSize: 200 });
+        const [list, materialList] = await Promise.all([
+          repository.list('subcategories', { pageSize: 200 }),
+          repository.list('materials', { pageSize: 200 }),
+        ]);
         if (!active) return;
         setSubcategories(list.rows ?? []);
+        setMaterials(materialList.rows ?? []);
       } catch {
         // ignore
       }
@@ -78,6 +100,10 @@ export default function BrandFormPage({ mode }: { mode: 'create' | 'edit' }) {
     { name: 'description', label: 'Description', type: 'textarea' },
     { name: 'image', label: 'Primary Image', type: 'image' },
     { name: 'order', label: 'Order', type: 'text' },
+    { name: 'experience', label: 'Experience', type: 'select', required: true, options: [
+      { label: 'Semi Finished', value: 'semi_finished' },
+      { label: 'Machine Components', value: 'machine_components' },
+    ] },
   ];
 
   const submit = async (e: React.FormEvent) => {
@@ -99,6 +125,8 @@ export default function BrandFormPage({ mode }: { mode: 'create' | 'edit' }) {
         order: Number(String(values.order ?? '99')),
         // backend expects subCategory ObjectId field
         subCategory: String(values.subCategory ?? ''),
+        experience: String(values.experience ?? 'semi_finished'),
+        materials: materialIds,
       } as any;
 
       const created = await save(entity);
@@ -169,6 +197,42 @@ export default function BrandFormPage({ mode }: { mode: 'create' | 'edit' }) {
                     />
                   </div>
                 ))}
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Materials
+                </label>
+                <select
+                  className="mt-2 block w-full rounded-2xl border border-divider bg-white px-3 py-2"
+                  value=""
+                  onChange={(event) => {
+                    const id = event.target.value;
+                    if (id && !materialIds.includes(id)) {
+                      setMaterialIds((current) => [...current, id]);
+                    }
+                  }}
+                >
+                  <option value="">Add material</option>
+                  {materials.map((material) => (
+                    <option key={material.id} value={material.id}>
+                      {material.name || material.slug || material.id}
+                    </option>
+                  ))}
+                </select>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {materialIds.map((materialId) => {
+                    const material = materials.find((entry) => entry.id === materialId);
+                    return (
+                      <span key={materialId} className="inline-flex items-center gap-2 rounded-full border border-divider px-3 py-1 text-xs">
+                        {material?.name || material?.slug || materialId}
+                        <button type="button" className="text-red-600" onClick={() =>
+                          setMaterialIds((current) => current.filter((id) => id !== materialId))
+                        }>×</button>
+                      </span>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="flex justify-end gap-3 border-t border-divider pt-4">

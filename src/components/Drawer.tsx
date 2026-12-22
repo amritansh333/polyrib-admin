@@ -29,7 +29,7 @@ export default function Drawer({
       />
       <aside
         className={clsx(
-          'absolute top-0 h-full w-[min(88vw,340px)] border-border bg-surface-raised shadow-card-hover',
+          'absolute top-0 h-full w-[min(88vw,340px)] overflow-hidden rounded-3xl border-border bg-surface-raised shadow-card-hover',
           side === 'left' ? 'left-0 border-r' : 'right-0 border-l',
           className
         )}
@@ -40,7 +40,7 @@ export default function Drawer({
             type="button"
             aria-label="Close drawer"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center border border-border text-charcoal-light transition-colors hover:border-primary hover:text-primary"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-charcoal-light transition-colors hover:border-primary hover:text-primary"
           >
             <X className="h-4 w-4" />
           </button>

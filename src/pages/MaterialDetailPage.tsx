@@ -54,7 +54,7 @@ export default function MaterialDetailPage() {
               <button
                 type="button"
                 onClick={() => navigate(`/materials/${item.id}/edit`)}
-                className="inline-flex h-10 items-center gap-2 border border-primary bg-primary px-4 text-sm font-semibold text-white"
+                className="inline-flex h-10 items-center gap-2 rounded-2xl border border-primary bg-primary px-4 text-sm font-semibold text-white"
               >
                 <Edit3 className="h-4 w-4" />
                 Edit
@@ -63,7 +63,7 @@ export default function MaterialDetailPage() {
                 type="button"
                 onClick={() => void deleteMaterial()}
                 disabled={deleting}
-                className="inline-flex h-10 items-center gap-2 border border-red-200 px-4 text-sm font-semibold text-red-700 disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-2 rounded-2xl border border-red-200 px-4 text-sm font-semibold text-red-700 disabled:opacity-50"
               >
                 <Trash2 className="h-4 w-4" />
                 Delete
@@ -78,22 +78,22 @@ export default function MaterialDetailPage() {
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="h-40 animate-pulse border border-border bg-surface-subtle"
+              className="h-40 animate-pulse rounded-3xl border border-border bg-surface-subtle"
             />
           ))}
         </div>
       ) : error ? (
-        <div className="border border-red-200 bg-red-50 p-8">
+        <div className="rounded-3xl border border-red-200 bg-red-50 p-8">
           <p className="font-semibold text-red-800">Unable to load record</p>
           <p className="mt-1 text-sm text-red-700">{error}</p>
         </div>
       ) : !item ? (
-        <div className="border border-border p-8 text-center">
+        <div className="rounded-3xl border border-border p-8 text-center">
           <p className="font-semibold text-charcoal">Record not found</p>
         </div>
       ) : (
         <div className="grid gap-5 xl:grid-cols-3">
-          <section className="border border-border bg-surface-raised p-5 xl:col-span-2">
+          <section className="rounded-3xl border border-border bg-surface-raised p-5 xl:col-span-2">
             <SectionTitle title="Basic Information" />
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
               <DetailRow label="Material Name" value={item.name} />
@@ -107,7 +107,7 @@ export default function MaterialDetailPage() {
             </dl>
           </section>
 
-          <section className="border border-border bg-surface-raised p-5">
+          <section className="rounded-3xl border border-border bg-surface-raised p-5">
             <SectionTitle title="Metadata" />
             <dl className="mt-4 grid gap-4">
               <DetailRow label="Created At" value={formatDate(item.createdAt)} />
@@ -115,7 +115,7 @@ export default function MaterialDetailPage() {
             </dl>
           </section>
 
-          <section className="border border-border bg-surface-raised p-5 xl:col-span-2">
+          <section className="rounded-3xl border border-border bg-surface-raised p-5 xl:col-span-2">
             <SectionTitle title="Material Description" />
             <div className="mt-4">
               <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
@@ -141,7 +141,7 @@ export default function MaterialDetailPage() {
             </div>
           </section>
 
-          <section className="border border-border bg-surface-raised p-5">
+          <section className="rounded-3xl border border-border bg-surface-raised p-5">
             <SectionTitle title="Technical Properties" />
             <div className="mt-4 grid grid-cols-2 gap-3">
               <TemperatureCard label="Minimum" value={item.minTemp} />
@@ -156,7 +156,7 @@ export default function MaterialDetailPage() {
                   {item.keyProperties.map((property, index) => (
                     <li
                       key={`${property}-${index}`}
-                      className="border-l-2 border-primary bg-surface-subtle px-3 py-2 text-sm text-charcoal-light"
+                      className="rounded-2xl border-l-2 border-primary bg-surface-subtle px-3 py-2 text-sm text-charcoal-light"
                     >
                       {property}
                     </li>
@@ -168,7 +168,7 @@ export default function MaterialDetailPage() {
             </div>
           </section>
 
-          <section className="border border-border bg-surface-raised p-5 xl:col-span-3">
+          <section className="rounded-3xl border border-border bg-surface-raised p-5 xl:col-span-3">
             <SectionTitle title="SEO Information" />
             <dl className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               <DetailRow label="Meta Title" value={item.seo?.metaTitle} />
@@ -191,7 +191,7 @@ export default function MaterialDetailPage() {
                     item.seo.keywords.map((keyword, index) => (
                       <span
                         key={`${keyword}-${index}`}
-                        className="border border-primary/20 bg-primary/5 px-2 py-1 text-xs font-semibold text-primary"
+                        className="rounded-full border border-primary/20 bg-primary/5 px-2 py-1 text-xs font-semibold text-primary"
                       >
                         {keyword}
                       </span>
@@ -238,7 +238,7 @@ function DetailRow({
 
 function TemperatureCard({ label, value }: { label: string; value?: string }) {
   return (
-    <div className="border border-primary/15 bg-primary/5 p-3">
+    <div className="rounded-2xl border border-primary/15 bg-primary/5 p-3">
       <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
         {label}
       </p>
@@ -280,7 +280,7 @@ function AdditionalInformation({ item }: { item: DataEntity }) {
 
   if (additional.length === 0) return null;
   return (
-    <section className="border border-border bg-surface-raised p-5 xl:col-span-3">
+    <section className="rounded-3xl border border-border bg-surface-raised p-5 xl:col-span-3">
       <SectionTitle title="Additional Information" />
       <dl className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {additional.map(([key, value]) => (

@@ -18,7 +18,7 @@ export default function StatusBadge({ children, tone = 'neutral' }: StatusBadgeP
   return (
     <span
       className={clsx(
-        'inline-flex items-center border px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest',
+        'inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest',
         tones[tone]
       )}
     >

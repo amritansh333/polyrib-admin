@@ -28,7 +28,7 @@ export default function KpiCard({
           <div className="mt-4 font-heading text-3xl font-bold text-charcoal">{value}</div>
         </div>
         {icon && (
-          <div className="flex h-10 w-10 items-center justify-center bg-primary/10 text-primary">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             {icon}
           </div>
         )}

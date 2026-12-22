@@ -25,7 +25,7 @@ export default function Radio({
       {options.map((option) => (
         <label
           key={option.value}
-          className="flex items-start gap-3 border border-border bg-surface px-3 py-2.5 text-sm transition-colors hover:border-primary/50"
+          className="flex items-start gap-3 rounded-2xl border border-border bg-surface px-3 py-2.5 text-sm transition-colors hover:border-primary/50"
         >
           <input
             type="radio"

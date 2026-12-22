@@ -59,7 +59,7 @@ function getStatusLabel(status?: string) {
 function BlogListImage({ src, alt }: { src?: string | null; alt: string }) {
   const imageUrl = src ? resolveBlogImageUrl(src) : undefined;
 
-  return <img src={imageUrl} alt={alt} className="h-14 w-24 rounded object-cover" loading="lazy" />;
+  return <img src={imageUrl} alt={alt} className="h-14 w-24 rounded-2xl object-cover" loading="lazy" />;
 }
 
 export default function BlogListPage() {

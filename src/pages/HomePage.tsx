@@ -4,6 +4,7 @@ import {
   Archive,
   CheckCircle2,
   ClipboardList,
+  CalendarDays,
   Database,
   Download,
   Eye,
@@ -85,16 +86,15 @@ export default function HomePage() {
         tone: ['leads', 'users'].includes(resource.key) ? ('green' as const) : ('blue' as const),
       }));
 
-    const catalogRequestsCard = {
-      label: 'Catalog Requests',
-      value: String(counts.catalogrequests ?? counts['catalogrequests'] ?? 0),
-      detail: 'Sales requests',
-      icon: <FileText className="h-5 w-5" />,
-      to: '/catalogrequests',
+    const insertIndex = baseKpis.findIndex((item) => item.to === '/drawing-requests');
+    const eventCard = {
+      label: 'Events & Exhibitions',
+      value: String(counts.events ?? 0),
+      detail: `${counts['events-published'] ?? 0} published · ${counts['events-draft'] ?? 0} draft`,
+      icon: <CalendarDays className="h-5 w-5" />,
+      to: '/events',
       tone: 'blue' as const,
     };
-
-    const insertIndex = baseKpis.findIndex((item) => item.to === '/drawing-requests');
     const analyticsCards = [
       {
         label: 'Brochure Views',
@@ -125,13 +125,13 @@ export default function HomePage() {
     if (insertIndex >= 0) {
       return [
         ...baseKpis.slice(0, insertIndex + 1),
-        catalogRequestsCard,
+        eventCard,
         ...analyticsCards,
         ...baseKpis.slice(insertIndex + 1),
       ];
     }
 
-    return [...baseKpis, catalogRequestsCard, ...analyticsCards];
+    return [...baseKpis, eventCard, ...analyticsCards];
   }, [counts]);
 
   const combinedRows = [...products, ...leads, ...downloads, ...materials];
@@ -498,17 +498,17 @@ function StorageUsage({ assetCount }: { assetCount: number }) {
         </div>
         <HardDrive className="h-8 w-8 text-primary" />
       </div>
-      <div className="mt-5 h-2 border border-primary/20 bg-primary/10">
-        <div className="h-full bg-primary" style={{ width: `${used}%` }} />
+      <div className="mt-5 h-2 overflow-hidden rounded-full border border-primary/20 bg-primary/10">
+        <div className="h-full rounded-full bg-primary" style={{ width: `${used}%` }} />
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-        <span className="border border-divider bg-surface-subtle px-2 py-1 text-charcoal-light">
+        <span className="rounded-2xl border border-divider bg-surface-subtle px-2 py-1 text-charcoal-light">
           Assets {assetCount}
         </span>
-        <span className="border border-divider bg-surface-subtle px-2 py-1 text-charcoal-light">
+        <span className="rounded-2xl border border-divider bg-surface-subtle px-2 py-1 text-charcoal-light">
           PDFs Active
         </span>
-        <span className="border border-divider bg-surface-subtle px-2 py-1 text-charcoal-light">
+        <span className="rounded-2xl border border-divider bg-surface-subtle px-2 py-1 text-charcoal-light">
           Images Active
         </span>
       </div>
@@ -529,7 +529,7 @@ function StatusRow({
 }) {
   return (
     <div className="flex items-center gap-3 border-b border-divider py-3 last:border-b-0">
-      <div className="flex h-9 w-9 items-center justify-center bg-primary/10 text-primary">
+      <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/10 text-primary">
         {icon}
       </div>
       <div className="min-w-0 flex-1">

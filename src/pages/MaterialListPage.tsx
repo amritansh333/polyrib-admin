@@ -42,7 +42,7 @@ export default function MaterialListPage() {
         <button
           type="button"
           onClick={() => navigate('/materials/new')}
-          className="inline-flex h-10 items-center justify-center gap-2 bg-primary px-4 text-sm font-semibold text-white shadow-card transition-colors hover:bg-primary/90"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-white shadow-card transition-colors hover:bg-primary/90"
         >
           <Plus className="h-4 w-4" />
           New Material
@@ -50,21 +50,21 @@ export default function MaterialListPage() {
       </header>
 
       <section className="space-y-4">
-        <div className="flex flex-col gap-3 rounded-none border border-border bg-surface-raised p-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 rounded-3xl border border-border bg-surface-raised p-3 sm:flex-row sm:items-center">
           <label className="relative min-w-0 flex-1">
             <span className="sr-only">Search materials</span>
             <input
               value={collection.query}
               onChange={(event) => collection.setQuery(event.target.value)}
               placeholder="Search name, slug, brand, or description..."
-              className="h-10 w-full border border-border bg-surface px-3 text-sm text-charcoal outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
+              className="h-10 w-full rounded-2xl border border-border bg-surface px-3 text-sm text-charcoal outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
             />
           </label>
           <button
             type="button"
             onClick={() => void collection.refresh()}
             disabled={collection.loading}
-            className="inline-flex h-10 items-center justify-center gap-2 border border-border bg-surface px-4 text-sm font-semibold text-charcoal transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-2xl border border-border bg-surface px-4 text-sm font-semibold text-charcoal transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${collection.loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -76,17 +76,17 @@ export default function MaterialListPage() {
             {Array.from({ length: 5 }).map((_, index) => (
               <div
                 key={index}
-                className="h-20 animate-pulse border border-border bg-surface-subtle"
+                className="h-20 animate-pulse rounded-3xl border border-border bg-surface-subtle"
               />
             ))}
           </div>
         ) : collection.error ? (
-          <div className="border border-red-200 bg-red-50 p-8 text-center">
+          <div className="rounded-3xl border border-red-200 bg-red-50 p-8 text-center">
             <p className="font-semibold text-red-800">Unable to load materials</p>
             <p className="mt-1 text-sm text-red-700">{collection.error}</p>
           </div>
         ) : collection.rows.length === 0 ? (
-          <div className="border border-border bg-surface-raised p-10 text-center">
+          <div className="rounded-3xl border border-border bg-surface-raised p-10 text-center">
             <p className="font-semibold text-charcoal">No materials found</p>
             <p className="mt-1 text-sm text-charcoal-light">
               Adjust the search or create a new material.
@@ -94,7 +94,7 @@ export default function MaterialListPage() {
           </div>
         ) : (
           <>
-            <div className="hidden overflow-x-auto border border-border bg-surface-raised lg:block">
+            <div className="hidden overflow-x-auto rounded-3xl border border-border bg-surface-raised lg:block">
               <table className="w-full min-w-[980px] border-collapse text-left">
                 <thead className="border-b border-divider bg-surface-subtle">
                   <tr>
@@ -114,7 +114,7 @@ export default function MaterialListPage() {
                     <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                       Additional Information
                     </th>
-                    <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    <th className="rounded-tr-3xl px-4 py-3 text-right text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                       Actions
                     </th>
                   </tr>
@@ -180,7 +180,7 @@ export default function MaterialListPage() {
 
             <div className="grid gap-3 lg:hidden">
               {collection.rows.map((row) => (
-                <article key={row.id} className="border border-border bg-surface-raised p-4">
+                <article key={row.id} className="rounded-3xl border border-border bg-surface-raised p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h2 className="font-bold text-charcoal">{row.name}</h2>
@@ -216,7 +216,7 @@ export default function MaterialListPage() {
                     type="button"
                     onClick={() => void deleteMaterial(row)}
                     disabled={deletingId === row.id}
-                    className="mt-4 inline-flex h-9 items-center gap-2 border border-red-200 px-3 text-xs font-semibold text-red-700 disabled:opacity-50"
+                    className="mt-4 inline-flex h-9 items-center gap-2 rounded-2xl border border-red-200 px-3 text-xs font-semibold text-red-700 disabled:opacity-50"
                   >
                     <Trash2 className="h-4 w-4" />
                     Delete
@@ -252,7 +252,7 @@ function SortableHeader({
 }) {
   const active = collectionSortKey === String(sortKey);
   return (
-    <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+    <th className="rounded-tl-3xl px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
       <button type="button" onClick={() => onSort(sortKey)} className="hover:text-primary">
         {label} {active ? (collectionSortDirection === 'asc' ? '▲' : '▼') : ''}
       </button>
@@ -280,7 +280,7 @@ function ActionButton({
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex h-9 w-9 items-center justify-center border transition-colors disabled:opacity-50 ${
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors disabled:opacity-50 ${
         danger
           ? 'border-red-200 text-red-700 hover:border-red-400'
           : 'border-border text-charcoal-light hover:border-primary hover:text-primary'
@@ -316,7 +316,7 @@ function Pagination({
         type="button"
         onClick={() => onPageChange(Math.max(1, page - 1))}
         disabled={page <= 1}
-        className="h-9 border border-border px-3 text-sm disabled:opacity-40"
+        className="h-9 rounded-2xl border border-border px-3 text-sm disabled:opacity-40"
       >
         Previous
       </button>
@@ -327,7 +327,7 @@ function Pagination({
         type="button"
         onClick={() => onPageChange(Math.min(totalPages, page + 1))}
         disabled={page >= totalPages}
-        className="h-9 border border-border px-3 text-sm disabled:opacity-40"
+        className="h-9 rounded-2xl border border-border px-3 text-sm disabled:opacity-40"
       >
         Next
       </button>

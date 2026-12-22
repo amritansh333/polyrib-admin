@@ -207,7 +207,7 @@ export default function MaterialFormPage({ mode }: { mode?: 'create' | 'edit' })
   if (loading) {
     return (
       <main className="p-4 sm:p-6 lg:p-8">
-        <div className="h-96 animate-pulse border border-border bg-surface-subtle" />
+        <div className="h-96 animate-pulse rounded-3xl border border-border bg-surface-subtle" />
       </main>
     );
   }
@@ -215,7 +215,7 @@ export default function MaterialFormPage({ mode }: { mode?: 'create' | 'edit' })
   if (mode === 'edit' && (error || !item)) {
     return (
       <main className="p-4 sm:p-6 lg:p-8">
-        <div className="border border-red-200 bg-red-50 p-8">
+        <div className="rounded-3xl border border-red-200 bg-red-50 p-8">
           <p className="font-semibold text-red-800">Record unavailable</p>
           <p className="mt-1 text-sm text-red-700">
             {error ?? 'The selected material is unavailable for editing.'}
@@ -223,7 +223,7 @@ export default function MaterialFormPage({ mode }: { mode?: 'create' | 'edit' })
           <button
             type="button"
             onClick={() => navigate('/materials')}
-            className="mt-4 border border-border bg-surface px-4 py-2 text-sm"
+            className="mt-4 rounded-2xl border border-border bg-surface px-4 py-2 text-sm"
           >
             Back to Materials
           </button>
@@ -252,7 +252,7 @@ export default function MaterialFormPage({ mode }: { mode?: 'create' | 'edit' })
       </header>
 
       {formError && (
-        <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+        <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
           {formError}
         </div>
       )}
@@ -349,7 +349,7 @@ export default function MaterialFormPage({ mode }: { mode?: 'create' | 'edit' })
               rows={8}
               disabled={saving}
               placeholder="Enter the complete material description..."
-              className="w-full resize-y border border-border bg-surface px-3 py-3 text-sm leading-6 text-charcoal outline-none transition-colors focus:border-primary"
+              className="w-full resize-y rounded-2xl border border-border bg-surface px-3 py-3 text-sm leading-6 text-charcoal outline-none transition-colors focus:border-primary"
             />
           </label>
         </FormSection>
@@ -492,14 +492,14 @@ export default function MaterialFormPage({ mode }: { mode?: 'create' | 'edit' })
             type="button"
             onClick={() => navigate('/materials')}
             disabled={saving}
-            className="h-10 border border-border px-5 text-sm font-semibold text-charcoal-light"
+            className="h-10 rounded-2xl border border-border px-5 text-sm font-semibold text-charcoal-light"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="h-10 bg-primary px-5 text-sm font-semibold text-white disabled:opacity-50"
+            className="h-10 rounded-2xl bg-primary px-5 text-sm font-semibold text-white disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save Material'}
           </button>
@@ -511,7 +511,7 @@ export default function MaterialFormPage({ mode }: { mode?: 'create' | 'edit' })
 
 function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border border-border bg-surface-raised p-4 sm:p-5">
+    <section className="rounded-3xl border border-border bg-surface-raised p-4 sm:p-5">
       <h2 className="mb-5 border-b border-divider pb-3 text-sm font-bold uppercase tracking-[0.12em] text-charcoal">
         {title}
       </h2>
@@ -555,7 +555,7 @@ function TextField({
         placeholder={placeholder}
         required={required}
         disabled={disabled}
-        className="h-10 border border-border bg-surface px-3 text-sm text-charcoal outline-none transition-colors placeholder:text-muted-foreground focus:border-primary disabled:bg-surface-subtle"
+        className="h-10 rounded-2xl border border-border bg-surface px-3 text-sm text-charcoal outline-none transition-colors placeholder:text-muted-foreground focus:border-primary disabled:bg-surface-subtle"
       />
       {error && <span className="text-xs font-semibold text-red-600">{error}</span>}
       {help && <span className="text-xs text-muted-foreground">{help}</span>}
@@ -596,7 +596,7 @@ function CountedTextField({
           rows={4}
           disabled={disabled}
           placeholder={placeholder}
-          className="resize-y border border-border bg-surface px-3 py-3 text-sm text-charcoal outline-none focus:border-primary"
+          className="resize-y rounded-2xl border border-border bg-surface px-3 py-3 text-sm text-charcoal outline-none focus:border-primary"
         />
       ) : (
         <input
@@ -605,7 +605,7 @@ function CountedTextField({
           maxLength={maxLength}
           disabled={disabled}
           placeholder={placeholder}
-          className="h-10 border border-border bg-surface px-3 text-sm text-charcoal outline-none focus:border-primary"
+          className="h-10 rounded-2xl border border-border bg-surface px-3 text-sm text-charcoal outline-none focus:border-primary"
         />
       )}
     </label>
@@ -632,7 +632,7 @@ function SelectField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
-        className="h-10 border border-border bg-surface px-3 text-sm text-charcoal outline-none focus:border-primary"
+        className="h-10 rounded-2xl border border-border bg-surface px-3 text-sm text-charcoal outline-none focus:border-primary"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -679,7 +679,7 @@ function DynamicStringList({
             onChange={(event) => update(index, event.target.value)}
             placeholder={placeholder}
             disabled={disabled}
-            className="h-10 min-w-0 flex-1 border border-border bg-surface px-3 text-sm text-charcoal outline-none focus:border-primary"
+            className="h-10 min-w-0 flex-1 rounded-2xl border border-border bg-surface px-3 text-sm text-charcoal outline-none focus:border-primary"
           />
           <button
             type="button"
@@ -687,7 +687,7 @@ function DynamicStringList({
             disabled={disabled}
             title={`Remove ${label}`}
             aria-label={`Remove ${label}`}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-red-200 text-red-700"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-red-200 text-red-700"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -697,7 +697,7 @@ function DynamicStringList({
         type="button"
         onClick={() => onChange([...values, ''])}
         disabled={disabled}
-        className="inline-flex h-10 w-fit items-center gap-2 border border-primary/30 px-4 text-sm font-semibold text-primary"
+        className="inline-flex h-10 w-fit items-center gap-2 rounded-2xl border border-primary/30 px-4 text-sm font-semibold text-primary"
       >
         <Plus className="h-4 w-4" />
         {addLabel}

@@ -37,7 +37,16 @@ export default function Button({
   };
 
   return (
-    <button className={clsx(base, sizes[size], variants[variant], className)} {...rest}>
+    <button
+      className={clsx(
+        base,
+        sizes[size],
+        size === 'icon' ? 'rounded-full' : 'rounded-2xl',
+        variants[variant],
+        className
+      )}
+      {...rest}
+    >
       {children}
     </button>
   );

@@ -13,7 +13,7 @@
   min-width: 0;
   border: 1px solid #dfe6ec;
   background: #fff;
-  border-radius: 6px;
+  border-radius: 1rem;
   padding: 14px;
 }
 
@@ -35,7 +35,7 @@
 .leads-table-wrap {
   overflow-x: auto;
   border: 1px solid #dfe6ec;
-  border-radius: 6px;
+  border-radius: 1.5rem;
   background: #fff;
 }
 
@@ -61,6 +61,14 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+}
+
+.leads-table thead th:first-child {
+  border-top-left-radius: 1.5rem;
+}
+
+.leads-table thead th:last-child {
+  border-top-right-radius: 1.5rem;
 }
 
 .leads-table tr {
@@ -123,7 +131,7 @@
 
 .lead-detail-card {
   border: 1px solid #dfe6ec;
-  border-radius: 6px;
+  border-radius: 1.5rem;
   background: #fff;
   overflow: hidden;
 }
@@ -196,7 +204,7 @@
   .lead-card {
     display: block;
     border: 1px solid #dfe6ec;
-    border-radius: 6px;
+    border-radius: 1.5rem;
     background: #fff;
     padding: 14px;
     text-align: left;

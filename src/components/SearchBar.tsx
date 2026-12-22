@@ -10,7 +10,7 @@ export default function SearchBar({ className, containerClassName, ...rest }: Se
   return (
     <label
       className={clsx(
-        'flex h-10 items-center gap-2 border border-border bg-surface px-3 text-sm text-muted-foreground transition-all duration-200 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15',
+        'flex h-10 items-center gap-2 rounded-2xl border border-border bg-surface px-3 text-sm text-muted-foreground transition-all duration-200 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15',
         containerClassName
       )}
     >

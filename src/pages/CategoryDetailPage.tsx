@@ -1,172 +1,96 @@
 import React from 'react';
 import { Edit } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import PageHeader from '../components/PageHeader';
-import PageContainer from '../components/PageContainer';
-import DashboardCard from '../components/DashboardCard';
-import Button from '../components/Button';
-import StatusBadge from '../components/StatusBadge';
-import EmptyState from '../components/EmptyState';
-import LoadingSkeleton from '../components/LoadingSkeleton';
 import useResourceItem from '../hooks/useResourceItem';
 import { resolveAdminAssetUrl } from '../lib/assetUrl';
-import type { DataEntity } from '../types/admin';
 
 export default function CategoryDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { item, loading, error } = useResourceItem('categories', id);
+  const category = item as any;
+
+  if (loading) return <div className="p-6 text-sm text-muted-foreground">Loading category...</div>;
+  if (error) return <div className="m-6 rounded-3xl border border-red-200 bg-red-50 p-4 text-red-700">{error}</div>;
+  if (!category) return <div className="m-6 rounded-3xl border border-divider bg-white p-8 text-center">Category not found.</div>;
+  const images = Array.isArray(category.images) ? category.images : [];
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Catalog"
-        title={item?.name ?? 'Category'}
-        description={
-          Array.isArray(item?.descriptionArray)
-            ? item?.descriptionArray.join(' ')
-            : (item?.description ?? 'Category details.')
-        }
-        breadcrumbs={[
-          { to: '/dashboard', label: 'Admin' },
-          { to: '/categories', label: 'Categories' },
-          { to: `/categories/${id}`, label: id ?? 'Record' },
-        ]}
-        action={
-          item && (
-            <Button type="button" onClick={() => navigate(`/categories/${item.id}/edit`)}>
-              <Edit />
-              Edit
-            </Button>
-          )
-        }
-        meta={
-          item && (
-            <StatusBadge tone={item.status === 'Published' ? 'green' : 'neutral'}>
-              {item.status ||
-                (item.isVisible === false
-                  ? 'Draft'
-                  : item.isVisible === true
-                    ? 'Published'
-                    : 'Unknown')}
-            </StatusBadge>
-          )
-        }
-      />
+    <div className="space-y-5 p-4 md:p-6">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">Catalog</p>
+          <h1 className="mt-1 text-2xl font-bold text-charcoal">{category.name || 'Category'}</h1>
+        </div>
+        <button className="inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-2 text-sm font-semibold text-white" onClick={() => navigate(`/categories/${category.id}/edit`)}><Edit className="h-4 w-4" /> Edit</button>
+      </div>
 
-      <PageContainer>
-        {loading && <LoadingSkeleton className="h-80 w-full" />}
-        {error && <EmptyState title="Unable to load category" description={error} />}
-        {!loading && !item && (
-          <EmptyState
-            title="Category not found"
-            description="The requested category is unavailable."
-          />
-        )}
+      <section className="grid gap-4 lg:grid-cols-3">
+        <div className="rounded-3xl border border-divider bg-white p-5 lg:col-span-2">
+          <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-charcoal">Basic Information</h2>
+          <dl className="grid gap-3 sm:grid-cols-2">
+            <Row label="Name" value={category.name} />
+            <Row label="Slug" value={category.slug} />
+            <Row label="Experience" value={experienceLabel(category.experience)} />
+            <Row label="Order" value={category.order} />
+            <Row label="Visible" value={category.isVisible === undefined ? '-' : String(category.isVisible)} />
+            <Row label="Created" value={formatDate(category.createdAt)} />
+            <Row label="Updated" value={formatDate(category.updatedAt)} />
+            <Row label="ID" value={category.id} />
+          </dl>
+        </div>
+        <div className="rounded-3xl border border-divider bg-white p-5">
+          <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-charcoal">Description</h2>
+          <p className="whitespace-pre-wrap text-sm leading-6 text-charcoal-light">{category.description || 'No description available.'}</p>
+        </div>
+      </section>
 
-        {item && (
-          <div className="grid gap-6 xl:grid-cols-3">
-            <DashboardCard title="Category details" className="xl:col-span-2">
-              <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
-                <DetailRow label="ID" value={item.id} />
-                <DetailRow label="Name" value={item.name || '-'} />
-                <DetailRow label="Slug" value={item.slug || '-'} />
-                <DetailRow label="Experience" value={item.experience || '-'} />
-                <DetailRow
-                  label="Order"
-                  value={item.order !== undefined ? String(item.order) : '-'}
-                />
-                <DetailRow
-                  label="Visible"
-                  value={item.isVisible === undefined ? '-' : String(item.isVisible)}
-                />
-                <DetailRow label="Created at" value={formatDate(item.createdAt)} />
-                <DetailRow label="Updated at" value={formatDate(item.updatedAt)} />
-              </dl>
-            </DashboardCard>
-
-            <DashboardCard title="Image preview">
-              {item.image ? (
-                <img
-                  src={resolveAdminAssetUrl(item.image)}
-                  alt={item.name ?? 'Category image'}
-                  className="h-64 w-full rounded-3xl object-cover"
-                />
-              ) : (
-                <div className="flex h-64 items-center justify-center rounded-3xl border border-divider bg-surface-subtle text-sm text-charcoal-light">
-                  No image available
-                </div>
-              )}
-            </DashboardCard>
-
-            <DashboardCard title="Description" className="xl:col-span-2">
-              {Array.isArray(item.descriptionArray) ? (
-                <div className="space-y-4">
-                  {item.descriptionArray.map((line, index) => (
-                    <p
-                      key={index}
-                      className="whitespace-pre-wrap text-sm leading-6 text-charcoal-light"
-                    >
-                      {line}
-                    </p>
-                  ))}
-                </div>
-              ) : (
-                <p className="whitespace-pre-wrap text-sm leading-6 text-charcoal-light">
-                  {item.description || 'No description available.'}
-                </p>
-              )}
-            </DashboardCard>
-
-            <DashboardCard title="Subcategories">
-              {Array.isArray(item.subCategories) && item.subCategories.length > 0 ? (
-                <ul className="space-y-3">
-                  {item.subCategories.map((subCat, index) => (
-                    <li
-                      key={typeof subCat === 'string' ? subCat : (subCat?.id ?? index)}
-                      className="rounded-3xl border border-divider bg-surface-raised p-4"
-                    >
-                      <p className="font-semibold text-charcoal">
-                        {typeof subCat === 'string' ? subCat : subCat?.name || '-'}
-                      </p>
-                      {typeof subCat !== 'string' && (
-                        <p className="mt-1 text-sm text-charcoal-light">
-                          Slug: {subCat?.slug || '-'}
-                        </p>
-                      )}
-                      {typeof subCat !== 'string' && (
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          ID: {subCat?.id || '-'}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-charcoal-light">No subcategories available.</p>
-              )}
-            </DashboardCard>
+      <section className="rounded-3xl border border-divider bg-white p-5">
+        <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-charcoal">Images</h2>
+        {images.length ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {images.map((image: any) => (
+              <article key={image.id} className="overflow-hidden rounded-3xl border border-divider">
+                <img src={resolveAdminAssetUrl(image.url)} alt={image.alt || category.name || 'Category'} className="h-44 w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                <dl className="grid gap-2 p-3 text-xs">
+                  <Row label="Filename" value={image.filename} />
+                  <Row label="Alt text" value={image.alt} />
+                  <Row label="Format" value={image.format} />
+                  <Row label="MIME" value={image.mimeType} />
+                  <Row label="Size" value={formatSize(image.size)} />
+                  <Row label="Dimensions" value={image.width || image.height ? `${image.width ?? '-'} x ${image.height ?? '-'}` : '-'} />
+                  <Row label="Order" value={image.order} />
+                  <Row label="Sort order" value={image.sortOrder} />
+                  <Row label="Primary" value={image.id === category.primaryImageId || image.isPrimary ? 'Yes' : 'No'} />
+                  <Row label="Created" value={formatDate(image.createdAt)} />
+                  <div className="sm:col-span-2 break-all"><b>URL:</b> {image.url || '-'}</div>
+                </dl>
+              </article>
+            ))}
           </div>
-        )}
-      </PageContainer>
-    </>
-  );
-}
+        ) : <p className="text-sm text-muted-foreground">No images available.</p>}
+      </section>
 
-function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="bg-surface-raised p-4">
-      <dt className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-        {label}
-      </dt>
-      <dd className="mt-1 text-sm font-semibold text-charcoal">{value}</dd>
+      <section className="rounded-3xl border border-divider bg-white p-5">
+        <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-charcoal">Associated Subcategories</h2>
+        {Array.isArray(category.subCategories) && category.subCategories.length ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {category.subCategories.map((sub: any, index: number) => (
+              <button key={sub.id || sub.slug || index} className="rounded-2xl border border-divider p-4 text-left" onClick={() => sub.id && navigate(`/subcategories/${sub.id}`)}>
+                <p className="font-semibold text-charcoal">{sub.name || sub}</p>
+                {sub.slug && <p className="mt-1 text-xs text-muted-foreground">/{sub.slug}</p>}
+              </button>
+            ))}
+          </div>
+        ) : <p className="text-sm text-muted-foreground">No subcategories available.</p>}
+      </section>
     </div>
   );
 }
 
-function formatDate(value?: string) {
-  if (!value) return '-';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+function Row({ label, value }: { label: string; value: unknown }) {
+  return <div className="rounded-2xl bg-surface-subtle p-3"><dt className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{label}</dt><dd className="mt-1 break-words text-sm font-semibold text-charcoal">{value === null || value === undefined || value === '' ? '-' : String(value)}</dd></div>;
 }
+function experienceLabel(value: unknown) { return value === 'machine_components' ? 'Machine Components' : value === 'semi_finished' ? 'Semi Finished' : '-'; }
+function formatSize(value: unknown) { const bytes = Number(value || 0); return bytes ? `${(bytes / 1024).toFixed(bytes < 1024 * 1024 ? 1 : 2)} KB` : '-'; }
+function formatDate(value: unknown) { if (!value) return '-'; const date = new Date(String(value)); return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString(); }

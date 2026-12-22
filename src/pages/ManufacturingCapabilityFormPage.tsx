@@ -222,19 +222,20 @@ export default function ManufacturingCapabilityFormPage({ mode }: { mode: 'creat
             rows={4}
           />
         </div>
-        <section className="border border-border p-4">
+        <section className="rounded-3xl border border-border p-4">
           <h3 className="font-semibold mb-3">Media</h3>
           <input
             type="file"
             accept="image/*,video/*"
             multiple
             onChange={(event) => void uploadMedia(event.target.files)}
+            className="rounded-2xl border border-border bg-surface px-3 py-2"
           />
           <div className="mt-4 grid gap-3">
             {media.map((item, index) => (
               <div
                 key={`${item.url}-${index}`}
-                className="grid md:grid-cols-[1fr_1fr_auto] gap-3 items-end border border-border p-3"
+                className="grid items-end gap-3 rounded-2xl border border-border p-3 md:grid-cols-[1fr_1fr_auto]"
               >
                 <Input
                   label="Original filename"

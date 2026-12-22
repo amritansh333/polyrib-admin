@@ -90,7 +90,7 @@ export default function DrawingRequestFormPage() {
           <form onSubmit={submit} className="space-y-6">
             <div className="grid gap-6 xl:grid-cols-3">
               <DashboardCard title="Request information" className="xl:col-span-2">
-                <dl className="grid gap-px overflow-hidden border border-divider bg-divider sm:grid-cols-2">
+                <dl className="grid gap-px overflow-hidden rounded-2xl border border-divider bg-divider sm:grid-cols-2">
                   <DetailRow label="Full Name" value={item.fullName || item.name || '-'} />
                   <DetailRow label="Company" value={item.company || '-'} />
                   <DetailRow label="Email" value={item.email || '-'} />
@@ -123,7 +123,7 @@ export default function DrawingRequestFormPage() {
             </div>
 
             {success && (
-              <div className="flex items-center gap-2 border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-700">
+              <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-700">
                 <CheckCircle2 className="h-4 w-4" />
                 Drawing request status saved successfully.
               </div>

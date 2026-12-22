@@ -91,7 +91,7 @@ export function LeadProductCard({
               <img
                 src={product.image}
                 alt={display(product.name || item.productName)}
-                className="h-36 w-full rounded-md border border-divider object-cover"
+                className="h-36 w-full rounded-2xl border border-divider object-cover"
               />
             )}
             <DetailField label="Product name" value={display(product?.name || item.productName)} />

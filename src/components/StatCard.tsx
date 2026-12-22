@@ -46,7 +46,12 @@ export default function StatCard({
           <div className="mt-4 font-heading text-3xl font-bold text-charcoal">{value}</div>
         </div>
         {icon && (
-          <div className={clsx('flex h-10 w-10 shrink-0 items-center justify-center', tones[tone])}>
+          <div
+            className={clsx(
+              'flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl',
+              tones[tone]
+            )}
+          >
             {icon}
           </div>
         )}

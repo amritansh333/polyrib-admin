@@ -25,6 +25,7 @@ export type UploadedAsset = {
 
 export type UploadService = {
   uploadImage(file: File, options?: UploadOptions): Promise<UploadedAsset>;
+  uploadVideo(file: File, options?: UploadOptions): Promise<UploadedAsset>;
   uploadPdf(file: File, options?: UploadOptions): Promise<UploadedAsset>;
   uploadMultipart(files: File[], options?: UploadOptions): Promise<UploadedAsset[]>;
   uploadEntityImages(
@@ -120,6 +121,24 @@ export const uploadService: UploadService = {
   },
   async uploadImage(file, options) {
     return uploadSingle(file, options);
+  },
+  async uploadVideo(file, options) {
+    const folder = normalizeUploadFolder(options?.resourceKey);
+    const formData = new FormData();
+    formData.append('video', file);
+    const response = await api.post<{ data: SingleUploadResponse }>(
+      '/admin/uploads/video',
+      formData,
+      {
+        params: { folder },
+        onUploadProgress(event) {
+          if (options?.onUploadProgress && event.total) {
+            options.onUploadProgress(Math.round((event.loaded / event.total) * 100));
+          }
+        },
+      }
+    );
+    return toUploadedAsset(file, response.data.data);
   },
 
   async uploadPdf(file, options) {

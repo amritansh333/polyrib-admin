@@ -180,12 +180,12 @@ export default function ResourceTable<
   return (
     <div className="space-y-3">
       {hasSelection && selected.length > 0 && (
-        <div className="flex flex-col gap-3 border border-primary/20 bg-primary/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm font-semibold text-charcoal">{selected.length} selected</p>
           <button
             type="button"
             onClick={() => onDelete?.(selected)}
-            className="inline-flex h-9 items-center justify-center gap-2 border border-red-500/30 bg-red-500/10 px-3 text-xs font-semibold text-red-700 transition-colors hover:border-red-600 dark:text-red-300"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-3 text-xs font-semibold text-red-700 transition-colors hover:border-red-600 dark:text-red-300"
           >
             <Trash2 className="h-4 w-4" />
             Delete Selected
@@ -195,7 +195,7 @@ export default function ResourceTable<
 
       <div
         className={clsx(
-          'hidden overflow-x-auto border border-border bg-surface-raised shadow-card lg:block',
+          'hidden overflow-x-auto rounded-3xl border border-border bg-surface-raised shadow-card lg:block',
           desktopContainerClassName
         )}
       >
@@ -205,7 +205,7 @@ export default function ResourceTable<
           <thead>
             <tr className="border-b border-divider bg-surface-subtle">
               {hasSelection ? (
-                <th className="w-12 px-4 py-3">
+                <th className="w-12 rounded-tl-3xl px-4 py-3">
                   <input
                     type="checkbox"
                     aria-label="Select visible rows"
@@ -215,7 +215,7 @@ export default function ResourceTable<
                   />
                 </th>
               ) : (
-                <th className="w-12 px-4 py-3" />
+                <th className="w-12 rounded-tl-3xl px-4 py-3" />
               )}
               {columns.map((column) => (
                 <th
@@ -249,11 +249,11 @@ export default function ResourceTable<
                 </th>
               ))}
               {renderRowActions ? (
-                <th className="w-12 px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <th className="w-12 rounded-tr-3xl px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                   Actions
                 </th>
               ) : (
-                <th className="w-12 px-4 py-3" />
+                <th className="w-12 rounded-tr-3xl px-4 py-3" />
               )}
             </tr>
           </thead>

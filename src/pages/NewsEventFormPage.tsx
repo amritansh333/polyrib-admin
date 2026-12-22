@@ -6,6 +6,7 @@ import Input from '../components/Input';
 import Textarea from '../components/Textarea';
 import Select from '../components/Select';
 import Button from '../components/Button';
+import DashboardCard from '../components/DashboardCard';
 import { uploadService } from '../services/uploadService';
 import { useToast } from '../providers/ToastProvider';
 import {
@@ -39,10 +40,11 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
   const [title, setTitle] = React.useState('');
   const [slug, setSlug] = React.useState('');
   const [slugTouched, setSlugTouched] = React.useState(false);
-  const [type, setType] = React.useState<'News' | 'Event'>('News');
+  const [type, setType] = React.useState<'News' | 'Event'>('Event');
   const [excerpt, setExcerpt] = React.useState('');
   const [body, setBody] = React.useState('');
   const [coverImage, setCoverImage] = React.useState('');
+  const [coverAlt, setCoverAlt] = React.useState('');
   const [tags, setTags] = React.useState<string[]>([]);
   const [tagInput, setTagInput] = React.useState('');
   const [status, setStatus] = React.useState<'draft' | 'published' | 'archived'>('draft');
@@ -51,11 +53,15 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
 
   // gallery and videos
   const [gallery, setGallery] = React.useState<
-    Array<{ url: string; alt?: string; caption?: string }>
+    Array<{ url: string; alt?: string; caption?: string; sortOrder?: number }>
   >([]);
   const [videos, setVideos] = React.useState<Array<any>>([]);
 
   const [eventData, setEventData] = React.useState<any>({});
+  const [seoMetaTitle, setSeoMetaTitle] = React.useState('');
+  const [seoMetaDescription, setSeoMetaDescription] = React.useState('');
+  const [seoKeywords, setSeoKeywords] = React.useState<string[]>([]);
+  const [seoKeywordInput, setSeoKeywordInput] = React.useState('');
   const [availableTags, setAvailableTags] = React.useState<any[]>([]);
   const [slugError, setSlugError] = React.useState<string | null>(null);
 
@@ -88,11 +94,15 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
           setExcerpt(it.excerpt || '');
           setBody(it.body || '');
           setCoverImage(it.coverImage || it.image || '');
+          setCoverAlt(it.coverAlt || '');
           setTags(it.tags || []);
           setStatus(it.status || 'draft');
           setPublishedAt(it.publishedAt || '');
           setFeatured(!!it.featured);
           setEventData(it.event || {});
+          setSeoMetaTitle(it.seo?.metaTitle || '');
+          setSeoMetaDescription(it.seo?.metaDescription || '');
+          setSeoKeywords(it.seo?.keywords || []);
           setGallery(it.gallery || []);
           setVideos(it.videos || []);
         })
@@ -162,7 +172,12 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
       const uploaded = await uploadService.uploadMultipart(arr, {
         resourceKey: 'news-events/gallery',
       });
-      const newItems = uploaded.map((u, idx) => ({ url: u.url, alt: '', caption: '' }));
+      const newItems = uploaded.map((u, idx) => ({
+        url: u.url,
+        alt: '',
+        caption: '',
+        sortOrder: gallery.length + idx + 1,
+      }));
       setGallery((cur) => [...cur, ...newItems]);
       toast?.success('Gallery images uploaded');
     } catch (err) {
@@ -172,22 +187,25 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
   };
 
   const removeGalleryItem = (index: number) =>
-    setGallery((cur) => cur.filter((_, i) => i !== index));
+    setGallery((cur) =>
+      cur.filter((_, i) => i !== index).map((item, i) => ({ ...item, sortOrder: i + 1 }))
+    );
   const moveGalleryItem = (from: number, to: number) =>
     setGallery((cur) => {
       const arr = [...cur];
       const item = arr.splice(from, 1)[0];
       arr.splice(to, 0, item);
-      return arr;
+      return arr.map((item, i) => ({ ...item, sortOrder: i + 1 }));
     });
 
   const handleAddVideo = () => {
     setVideos((cur) => [
       ...cur,
-      { provider: 'youtube', videoId: '', url: '', poster: '', title: '', caption: '' },
+      { provider: 'youtube', videoId: '', url: '', poster: '', title: '', caption: '', alt: '', sortOrder: cur.length + 1 },
     ]);
   };
-  const removeVideo = (index: number) => setVideos((cur) => cur.filter((_, i) => i !== index));
+  const removeVideo = (index: number) =>
+    setVideos((cur) => cur.filter((_, i) => i !== index).map((item, i) => ({ ...item, sortOrder: i + 1 })));
   const updateVideo = (index: number, patch: any) =>
     setVideos((cur) => cur.map((v, i) => (i === index ? { ...v, ...patch } : v)));
   const uploadVideoPoster = async (file: File, index: number) => {
@@ -198,6 +216,21 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
     } catch (err) {
       console.error(err);
       toast?.danger('Poster upload failed');
+    }
+  };
+
+  const handleUploadVideo = async (file: File, index: number) => {
+    try {
+      const uploaded = await uploadService.uploadVideo(file, {
+        resourceKey: `events/${slug || 'event'}`,
+        onUploadProgress: (progress) => {
+          updateVideo(index, { uploadProgress: progress });
+        },
+      });
+      updateVideo(index, { url: uploaded.url, videoId: uploaded.url, uploadProgress: 100 });
+      toast?.success('Video uploaded');
+    } catch {
+      toast?.danger('Video upload failed');
     }
   };
 
@@ -239,6 +272,10 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
       toast?.danger('Slug is required');
       return false;
     }
+    if (!excerpt.trim()) {
+      toast?.danger('Excerpt is required');
+      return false;
+    }
     if (slugError) {
       toast?.danger(slugError);
       return false;
@@ -253,6 +290,13 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
       toast?.danger('Event end date must be after start date');
       return false;
     }
+    for (const key of ['eventWebsite', 'registrationUrl']) {
+      const value = eventData[key];
+      if (value && !/^https?:\/\//i.test(value)) {
+        toast?.danger(`${key === 'eventWebsite' ? 'Event website' : 'Registration URL'} must use http(s)`);
+        return false;
+      }
+    }
     return true;
   };
 
@@ -266,12 +310,16 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
       excerpt,
       body,
       coverImage,
-      coverAlt: title,
+      coverAlt: coverAlt || title,
       tags,
       featured,
       status,
       publishedAt: publishedAt || undefined,
-      seo: {},
+      seo: {
+        metaTitle: seoMetaTitle,
+        metaDescription: seoMetaDescription,
+        keywords: seoKeywords,
+      },
       event: eventData,
       gallery,
       videos,
@@ -372,9 +420,34 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
                 accept="image/*"
                 onChange={(e) => e.target.files && handleUploadCover(e.target.files[0])}
               />
-              {coverImage && <img src={coverImage} alt="cover" className="h-16 object-cover" />}
+              {coverImage && <img src={coverImage} alt="cover" className="h-16 rounded-2xl object-cover" />}
             </div>
           </div>
+          <div className="mb-4">
+            <label className="block text-sm font-medium">Cover Image Alt Text</label>
+            <Input value={coverAlt} onChange={(event) => setCoverAlt(event.target.value)} />
+          </div>
+
+          <DashboardCard title="Event Details" className="mb-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div><label className="block text-sm font-medium">Start Date</label><Input type="datetime-local" value={eventData.startDate ? eventData.startDate.slice(0, 16) : ''} onChange={(event) => setEventData((cur: any) => ({ ...cur, startDate: event.target.value }))} /></div>
+              <div><label className="block text-sm font-medium">End Date</label><Input type="datetime-local" value={eventData.endDate ? eventData.endDate.slice(0, 16) : ''} onChange={(event) => setEventData((cur: any) => ({ ...cur, endDate: event.target.value }))} /></div>
+              {[
+                ['location', 'Location'],
+                ['city', 'City'],
+                ['country', 'Country'],
+                ['venue', 'Venue'],
+                ['booth', 'Booth Number'],
+                ['eventWebsite', 'Event Website'],
+                ['registrationUrl', 'Registration URL'],
+              ].map(([key, label]) => (
+                <div key={key}>
+                  <label className="block text-sm font-medium">{label}</label>
+                  <Input type={key === 'eventWebsite' || key === 'registrationUrl' ? 'url' : 'text'} value={eventData[key] || ''} onChange={(event) => setEventData((cur: any) => ({ ...cur, [key]: event.target.value }))} />
+                </div>
+              ))}
+            </div>
+          </DashboardCard>
 
           <div className="mb-6">
             <label className="block text-sm font-medium">Gallery</label>
@@ -388,11 +461,11 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               {gallery.map((g, idx) => (
-                <div key={idx} className="border p-2">
+                <div key={idx} className="overflow-hidden rounded-3xl border p-2">
                   <img
                     src={g.url}
                     alt={g.alt || `Gallery ${idx + 1}`}
-                    className="w-full h-24 object-cover mb-2"
+                    className="mb-2 h-24 w-full rounded-2xl object-cover"
                   />
                   <Input
                     placeholder="Alt text"
@@ -409,6 +482,17 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
                     onChange={(e) =>
                       setGallery((cur) =>
                         cur.map((it, i) => (i === idx ? { ...it, caption: e.target.value } : it))
+                      )
+                    }
+                  />
+                  <Input
+                    type="number"
+                    min={1}
+                    placeholder="Sort order"
+                    value={g.sortOrder || idx + 1}
+                    onChange={(e) =>
+                      setGallery((cur) =>
+                        cur.map((it, i) => (i === idx ? { ...it, sortOrder: Number(e.target.value) || i + 1 } : it))
                       )
                     }
                   />
@@ -433,7 +517,7 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
             </div>
             <div className="space-y-4">
               {videos.map((v, idx) => (
-                <div key={idx} className="border p-2">
+                <div key={idx} className="overflow-hidden rounded-3xl border p-2">
                   <div className="flex gap-2">
                     <Select
                       value={v.provider}
@@ -463,6 +547,29 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
                       value={v.caption}
                       onChange={(e) => updateVideo(idx, { caption: e.target.value })}
                     />
+                    <Input
+                      placeholder="Alt text"
+                      value={v.alt}
+                      onChange={(e) => updateVideo(idx, { alt: e.target.value })}
+                    />
+                    <Input
+                      type="number"
+                      min={1}
+                      placeholder="Sort order"
+                      value={v.sortOrder || idx + 1}
+                      onChange={(e) => updateVideo(idx, { sortOrder: Number(e.target.value) || idx + 1 })}
+                    />
+                    <div className="mt-2">
+                      <label className="block text-xs font-medium">Upload MP4/WebM video</label>
+                      <input
+                        type="file"
+                        accept="video/mp4,video/webm,video/quicktime"
+                        onChange={(e) => e.target.files?.[0] && handleUploadVideo(e.target.files[0], idx)}
+                      />
+                      {v.uploadProgress !== undefined && v.uploadProgress < 100 && (
+                        <p className="text-xs text-muted-foreground">Uploading: {v.uploadProgress}%</p>
+                      )}
+                    </div>
                     <div className="flex items-center gap-2 mt-2">
                       <input
                         type="file"
@@ -472,7 +579,7 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
                         }
                       />
                       {v.poster && (
-                        <img src={v.poster} alt="poster" className="h-12 object-cover" />
+                        <img src={v.poster} alt="poster" className="h-12 rounded-2xl object-cover" />
                       )}
                     </div>
                     <div className="flex gap-2 mt-2">
@@ -513,7 +620,16 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
           <div className="mb-4">
             <label className="block text-sm font-medium">Tags</label>
             <div className="flex gap-2">
-              <Input value={tagInput} onChange={(e) => setTagInput(e.target.value)} />
+              <Input
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    void addTag();
+                  }
+                }}
+              />
               <Button onClick={() => addTag()}>Add</Button>
             </div>
             <div className="mt-2 flex gap-2 flex-wrap">
@@ -521,7 +637,7 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
                 <button
                   key={t}
                   onClick={() => removeTag(t)}
-                  className="px-2 py-1 bg-surface-subtle rounded"
+                  className="rounded-full bg-surface-subtle px-2 py-1"
                 >
                   {t} ×
                 </button>
@@ -534,7 +650,7 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
                   <button
                     key={tg.slug || tg.name}
                     onClick={() => addTag(tg.slug || tg.name)}
-                    className="px-2 py-1 bg-surface-subtle rounded"
+                    className="rounded-full bg-surface-subtle px-2 py-1"
                   >
                     {tg.name}
                   </button>
@@ -544,7 +660,7 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
           </div>
         </div>
 
-        <aside className="bg-card border border-border p-4">
+        <aside className="rounded-3xl border border-border bg-card p-4">
           <div className="mb-4">
             <label className="block text-sm font-medium">Status</label>
             <Select
@@ -561,8 +677,8 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
           <div className="mb-4">
             <label className="block text-sm font-medium">Published At</label>
             <Input
-              type="date"
-              value={publishedAt ? publishedAt.slice(0, 10) : ''}
+              type="datetime-local"
+              value={publishedAt ? publishedAt.slice(0, 16) : ''}
               onChange={(e) => setPublishedAt(e.target.value)}
             />
           </div>
@@ -577,6 +693,44 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
               Featured
             </label>
           </div>
+
+          <DashboardCard title="SEO Settings" className="mb-4">
+            <div className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium">Meta Title</label>
+                <Input value={seoMetaTitle} maxLength={160} onChange={(event) => setSeoMetaTitle(event.target.value)} />
+                <p className="mt-1 text-xs text-muted-foreground">{seoMetaTitle.length}/160</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium">Meta Description</label>
+                <Textarea value={seoMetaDescription} maxLength={320} onChange={(event) => setSeoMetaDescription(event.target.value)} rows={4} />
+                <p className="mt-1 text-xs text-muted-foreground">{seoMetaDescription.length}/320</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium">Keywords</label>
+                <div className="flex gap-2">
+                  <Input value={seoKeywordInput} onChange={(event) => setSeoKeywordInput(event.target.value)} onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      const value = seoKeywordInput.trim();
+                      if (value) setSeoKeywords((current) => Array.from(new Set([...current, value])));
+                      setSeoKeywordInput('');
+                    }
+                  }} />
+                  <Button type="button" onClick={() => {
+                    const value = seoKeywordInput.trim();
+                    if (value) setSeoKeywords((current) => Array.from(new Set([...current, value])));
+                    setSeoKeywordInput('');
+                  }}>Add</Button>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {seoKeywords.map((keyword) => (
+                    <button key={keyword} type="button" onClick={() => setSeoKeywords((current) => current.filter((item) => item !== keyword))} className="rounded-full border border-border px-2 py-1 text-xs">{keyword} ×</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </DashboardCard>
 
           <div className="flex gap-2 mb-4">
             <Button onClick={handleSave} disabled={saving}>

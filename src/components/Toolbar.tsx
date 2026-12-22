@@ -11,7 +11,7 @@ export default function Toolbar({
   return (
     <div
       className={clsx(
-        'flex flex-col gap-3 border border-border bg-surface-raised p-3 shadow-card sm:flex-row sm:items-center sm:justify-between',
+        'flex flex-col gap-3 rounded-3xl border border-border bg-surface-raised p-3 shadow-card sm:flex-row sm:items-center sm:justify-between',
         className
       )}
     >

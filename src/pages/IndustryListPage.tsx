@@ -116,7 +116,7 @@ export default function IndustryListPage() {
               aria-label="Sort industries"
               value={String(collection.sortKey)}
               onChange={(event) => collection.setSort(event.target.value as keyof DataEntity)}
-              className="h-10 border border-border bg-surface px-3 text-sm font-medium text-charcoal outline-none transition-colors focus:border-primary"
+              className="h-10 rounded-2xl border border-border bg-surface px-3 text-sm font-medium text-charcoal outline-none transition-colors focus:border-primary"
             >
               {INDUSTRY_SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value.split(':')[0]}>

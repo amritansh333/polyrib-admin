@@ -106,6 +106,14 @@ export type BackendEntityDto = {
   applications?: string[];
   specifications?: Record<string, unknown>;
   isVisible?: boolean;
+  machineComponentData?: {
+    description?: string[];
+    applications?: string[];
+    specifications?: Record<string, unknown>;
+    downloads?: BackendDownloadDto[];
+    order?: number;
+    isVisible?: boolean;
+  };
 
   // Additional optional fields for lead and enquiry DTOs
   firstName?: string;

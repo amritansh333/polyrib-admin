@@ -72,7 +72,7 @@ export default function Sidebar({
               type="button"
               onClick={() => onCollapseChange(!collapsed)}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="flex h-9 w-9 items-center justify-center border border-border text-charcoal-light transition-colors hover:border-primary hover:text-primary"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-charcoal-light transition-colors hover:border-primary hover:text-primary"
             >
               {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
             </button>
@@ -198,7 +198,7 @@ function SidebarLink({
           to={item.to}
           onClick={onNavigate}
           className={clsx(
-            'group flex h-10 items-center gap-3 border px-3 text-sm font-semibold transition-all duration-200',
+            'group flex h-10 items-center gap-3 rounded-2xl border px-3 text-sm font-semibold transition-all duration-200',
             compact && 'justify-center px-0',
             active
               ? 'border-primary/20 bg-primary text-primary-foreground shadow-card'
@@ -222,7 +222,7 @@ function SidebarLink({
             aria-expanded={expanded}
             onClick={onToggle}
             className={clsx(
-              'absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center transition-colors',
+              'absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full transition-colors',
               active ? 'text-primary-foreground' : 'text-primary'
             )}
           >
@@ -241,7 +241,7 @@ function SidebarLink({
                 onClick={onNavigate}
                 className={({ isActive }) =>
                   clsx(
-                    'flex h-9 items-center gap-2 border border-transparent px-3 text-xs font-semibold transition-colors',
+                    'flex h-9 items-center gap-2 rounded-2xl border border-transparent px-3 text-xs font-semibold transition-colors',
                     isActive
                       ? 'bg-primary/10 text-primary'
                       : 'text-charcoal-light hover:border-primary/25 hover:bg-[hsl(var(--sidebar-muted))] hover:text-primary'

@@ -152,7 +152,7 @@ export default function BrochuresPage() {
         <DashboardCard title="Create Brochure">
           <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto]">
             <input
-              className="rounded border border-divider px-3 py-2"
+              className="rounded-2xl border border-divider px-3 py-2"
               placeholder="Brochure name"
               value={name}
               onChange={(event) => setName(event.target.value)}
@@ -177,13 +177,13 @@ export default function BrochuresPage() {
           <DashboardCard title={`Edit ${selected.name}`} className="mt-6">
             <div className="grid gap-3 md:grid-cols-2">
               <input
-                className="rounded border border-divider px-3 py-2"
+                className="rounded-2xl border border-divider px-3 py-2"
                 value={editName}
                 onChange={(event) => setEditName(event.target.value)}
                 placeholder="Brochure name"
               />
               <input
-                className="rounded border border-divider px-3 py-2"
+                className="rounded-2xl border border-divider px-3 py-2"
                 value={editDescription}
                 onChange={(event) => setEditDescription(event.target.value)}
                 placeholder="Description"
@@ -218,7 +218,7 @@ export default function BrochuresPage() {
         )}
         <DashboardCard title="Brochure Library" className="mt-6">
           <input
-            className="mb-4 w-full rounded border border-divider px-3 py-2"
+            className="mb-4 w-full rounded-2xl border border-divider px-3 py-2"
             placeholder="Search brochures"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
