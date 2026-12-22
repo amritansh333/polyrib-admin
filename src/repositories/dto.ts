@@ -51,6 +51,12 @@ export type BackendEntityDto = {
   name?: string;
   title?: string;
   slug?: string;
+  colour?: string;
+  tagline?: string;
+  desc?: string[];
+  keyProperties?: string[];
+  maxTemp?: string;
+  minTemp?: string;
   path?: string | null;
   description?: string | string[];
   seo?: {

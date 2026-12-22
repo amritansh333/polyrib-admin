@@ -64,6 +64,13 @@ export type DataEntity = {
   id: string;
   name: string;
   title?: string;
+  colour?: string;
+  tagline?: string;
+  desc?: string[];
+  keyProperties?: string[];
+  maxTemp?: string;
+  minTemp?: string;
+  path?: string;
   description: string;
   descriptionArray?: string[];
   status: EntityStatus;

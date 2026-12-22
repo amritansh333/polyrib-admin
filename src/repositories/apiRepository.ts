@@ -231,6 +231,10 @@ function toAdminQueryParams(params: ResourceListParams) {
     activity: params.activity && params.activity !== 'all' ? params.activity : undefined,
     page: params.page ?? 1,
     limit: params.pageSize ?? 8,
+    sort:
+      params.sortKey && params.sortDirection
+        ? `${String(params.sortKey)}:${params.sortDirection}`
+        : undefined,
   };
 }
 
