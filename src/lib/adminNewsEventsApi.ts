@@ -84,29 +84,3 @@ export async function featureAdminNewsEvent(id: string, featured: boolean) {
   return response.data.data;
 }
 
-// Tags
-export async function listAdminTags() {
-  const response = await api.get('/admin/news-events/tags');
-  return response.data.data;
-}
-
-export async function createAdminTag(payload: {
-  name: string;
-  slug: string;
-  description?: string;
-  color?: string;
-  active?: boolean;
-}) {
-  const response = await api.post('/admin/news-events/tags', payload);
-  return response.data.data;
-}
-
-export async function updateAdminTag(id: string, payload: any) {
-  const response = await api.put(`/admin/news-events/tags/${id}`, payload);
-  return response.data.data;
-}
-
-export async function deleteAdminTag(id: string) {
-  const response = await api.delete(`/admin/news-events/tags/${id}`);
-  return response.data.success;
-}

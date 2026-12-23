@@ -16,8 +16,6 @@ import {
   publishAdminNewsEvent,
   unpublishAdminNewsEvent,
   featureAdminNewsEvent,
-  listAdminTags,
-  createAdminTag,
   listAdminNewsEvents,
 } from '../lib/adminNewsEventsApi';
 
@@ -62,25 +60,7 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
   const [seoMetaDescription, setSeoMetaDescription] = React.useState('');
   const [seoKeywords, setSeoKeywords] = React.useState<string[]>([]);
   const [seoKeywordInput, setSeoKeywordInput] = React.useState('');
-  const [availableTags, setAvailableTags] = React.useState<any[]>([]);
   const [slugError, setSlugError] = React.useState<string | null>(null);
-
-  React.useEffect(() => {
-    let mounted = true;
-    async function loadTags() {
-      try {
-        const t = await listAdminTags();
-        if (!mounted) return;
-        setAvailableTags(t || []);
-      } catch (err) {
-        console.error(err);
-      }
-    }
-    void loadTags();
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   React.useEffect(() => {
     if (mode === 'edit' && id) {
@@ -234,31 +214,11 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
     }
   };
 
-  const addTag = async (value?: string) => {
-    const v = (value ?? tagInput).trim();
+  const addTag = () => {
+    const v = tagInput.trim();
     if (!v) return;
-    // if tag exists in availableTags by name, add its slug (or name)
-    const existing = availableTags.find(
-      (t: any) => t.name?.toLowerCase() === v.toLowerCase() || t.slug === v
-    );
-    if (existing) {
-      setTags((cur) => Array.from(new Set([...cur, existing.slug || existing.name])));
-      setTagInput('');
-      return;
-    }
-
-    // create tag via API
-    try {
-      const slugNew = normalizeSlug(v);
-      const created = await createAdminTag({ name: v, slug: slugNew });
-      setAvailableTags((cur) => [...(cur || []), created]);
-      setTags((cur) => Array.from(new Set([...cur, created.slug || created.name])));
-      setTagInput('');
-      toast?.success('Tag created');
-    } catch (err) {
-      console.error(err);
-      toast?.danger('Unable to create tag');
-    }
+    setTags((cur) => Array.from(new Set([...cur, normalizeSlug(v) || v])));
+    setTagInput('');
   };
 
   const removeTag = (t: string) => setTags((cur) => cur.filter((x) => x !== t));
@@ -642,20 +602,6 @@ export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' })
                   {t} ×
                 </button>
               ))}
-            </div>
-            <div className="mt-2">
-              <p className="text-sm text-muted-foreground">Suggested tags:</p>
-              <div className="flex gap-2 flex-wrap mt-2">
-                {(availableTags || []).slice(0, 20).map((tg: any) => (
-                  <button
-                    key={tg.slug || tg.name}
-                    onClick={() => addTag(tg.slug || tg.name)}
-                    className="rounded-full bg-surface-subtle px-2 py-1"
-                  >
-                    {tg.name}
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
         </div>
