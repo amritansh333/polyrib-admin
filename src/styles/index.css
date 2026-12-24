@@ -116,6 +116,31 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.form-input {
+  display: block;
+  min-height: 42px;
+  width: 100%;
+  border: 1px solid hsl(var(--divider));
+  border-radius: 0.75rem;
+  background: hsl(var(--surface));
+  padding: 0.55rem 0.75rem;
+  font-size: 0.875rem;
+  color: hsl(var(--charcoal));
+  outline: none;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.form-input:focus {
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.1);
+}
+
+textarea.form-input {
+  min-height: 84px;
+}
+
 ::selection {
   background: hsl(var(--primary) / 0.18);
 }
