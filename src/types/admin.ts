@@ -62,6 +62,9 @@ export type EntityImage = {
 
 export type DataEntity = {
   id: string;
+  _id?: string;
+  __v?: number;
+  submissionId?: string;
   name: string;
   title?: string;
   colour?: string;
@@ -159,6 +162,8 @@ export type DataEntity = {
     downloadedAt?: string;
     sessionId?: string;
     status?: string;
+    ip?: string;
+    userAgent?: string;
   }>;
   viewHistory?: Array<{
     eventId?: string;
@@ -170,6 +175,8 @@ export type DataEntity = {
     brochureName?: string;
     viewedAt?: string;
     sessionId?: string;
+    ip?: string;
+    userAgent?: string;
   }>;
   brochureDownloads?: Array<{
     productId?: string;

@@ -1,6 +1,12 @@
 import api, { MissingBackendApiError, missingAdminApis } from '../lib/api';
 import type { BackendEntityDto, BackendMaterialDetailDto, BackendProductDetailDto } from './dto';
-import { toDataEntity, toProductDetail, toSearchResultsByResource } from './transformers';
+import type { DataEntity } from '../types/admin';
+import {
+  toDataEntity,
+  toLeadEntity,
+  toProductDetail,
+  toSearchResultsByResource,
+} from './transformers';
 import type { ResourceListParams, ResourceRepository } from './types';
 
 type AdminResponse<T> = {
@@ -260,9 +266,10 @@ function toAdminQueryParams(params: ResourceListParams) {
 function toAdminListResult(
   rows: BackendEntityDto[],
   params: ResourceListParams,
-  pagination?: { page: number; limit: number; total: number; pages: number }
+  pagination?: { page: number; limit: number; total: number; pages: number },
+  transform: (row: BackendEntityDto) => DataEntity = toDataEntity
 ) {
-  const mappedRows = rows.map(toDataEntity);
+  const mappedRows = rows.map(transform);
   const pageSize = Math.max(1, params.pageSize ?? pagination?.limit ?? 8);
   const page = Math.max(1, params.page ?? pagination?.page ?? 1);
   const total = pagination?.total ?? mappedRows.length;
@@ -292,7 +299,11 @@ async function listAdminResource(resourceKey: string, params: ResourceListParams
       }
     );
 
-    return toAdminListResult(response.data.data ?? [], params, response.data.pagination);
+    const rows = response.data.data ?? [];
+    if (resourceKey === 'leads') {
+      return toAdminListResult(rows, params, response.data.pagination, toLeadEntity);
+    }
+    return toAdminListResult(rows, params, response.data.pagination);
   } catch (err: any) {
     // If backend reports 404 for this admin resource, mark it as missing to prevent polling spams
     if (err?.status === 404 || err?.code === 'NOT_FOUND') {
@@ -314,7 +325,7 @@ async function adminGetResource(resourceKey: string, id: string) {
     response.data.data && typeof response.data.data === 'object' && 'item' in response.data.data
       ? (response.data.data as any).item
       : response.data.data;
-  return toDataEntity(payload);
+  return resourceKey === 'leads' ? toLeadEntity(payload) : toDataEntity(payload);
 }
 
 async function adminCreateResource(resourceKey: string, entity: BackendEntityDto) {

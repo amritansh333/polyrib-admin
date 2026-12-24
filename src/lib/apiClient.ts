@@ -54,6 +54,11 @@ function extractAdminResourceKey(url?: string | null): string | undefined {
   }
 }
 
+function isAdminCollectionRequest(url?: string | null): boolean {
+  if (!url) return false;
+  return /\/admin\/[^/?#]+\/?(?:[?#].*)?$/.test(url);
+}
+
 // Request interceptor: short-circuit requests for admin resources previously marked missing
 
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
@@ -77,7 +82,11 @@ api.interceptors.response.use(undefined, (error: AxiosError) => {
 
   const resourceKey = extractAdminResourceKey(reqUrl as string | undefined);
 
-  if (normalized.code === 'NOT_FOUND' && resourceKey) {
+  if (
+    normalized.code === 'NOT_FOUND' &&
+    resourceKey &&
+    isAdminCollectionRequest(reqUrl as string | undefined)
+  ) {
     missingAdminApis.add(resourceKey);
 
     return Promise.reject(new MissingBackendApiError('request', resourceKey));

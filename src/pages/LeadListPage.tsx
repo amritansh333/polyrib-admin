@@ -1,97 +1,140 @@
 import React from 'react';
+import { RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import PageHeader from '../components/PageHeader';
-import PageContainer from '../components/PageContainer';
-import Button from '../components/Button';
-import useResourceCollection from '../hooks/useResourceCollection';
 import api from '../lib/api';
-import LeadsSummary, { type LeadsSummaryData } from '../components/leads/LeadsSummary';
-import LeadsToolbar from '../components/leads/LeadsToolbar';
-import LeadsTable from '../components/leads/LeadsTable';
 import type { DataEntity } from '../types/admin';
+import LeadToolbar from '../features/leads/components/LeadToolbar';
+import LeadViewToggle, { type LeadViewMode } from '../features/leads/components/LeadViewToggle';
+import LeadMetricCards, {
+  type LeadSummaryData,
+} from '../features/leads/components/LeadMetricCards';
+import LeadCollection from '../features/leads/components/LeadCollection';
+import { toLeadEntity } from '../repositories/transformers';
+import type { BackendEntityDto } from '../repositories/dto';
+import '../features/leads/styles/leads.css';
+
+type AdminListResponse = {
+  data?: BackendEntityDto[];
+  pagination?: { page: number; limit: number; total: number; pages: number };
+};
 
 export default function LeadListPage() {
   const navigate = useNavigate();
-  const collection = useResourceCollection('leads');
-  const [summary, setSummary] = React.useState<LeadsSummaryData | null>(null);
-  const [summaryError, setSummaryError] = React.useState(false);
-  const [summaryRefresh, setSummaryRefresh] = React.useState(0);
+  const [query, setQuery] = React.useState('');
+  const [debouncedQuery, setDebouncedQuery] = React.useState('');
+  const [status, setStatus] = React.useState('all');
+  const [sourceType, setSourceType] = React.useState('all');
+  const [activity, setActivity] = React.useState('all');
+  const [dateFrom, setDateFrom] = React.useState('');
+  const [dateTo, setDateTo] = React.useState('');
+  const [sort, setSort] = React.useState('createdAt:desc');
+  const [viewMode, setViewMode] = React.useState<LeadViewMode>('table');
+  const [rows, setRows] = React.useState<DataEntity[]>([]);
+  const [summary, setSummary] = React.useState<LeadSummaryData | null>(null);
+  const [page, setPage] = React.useState(1);
+  const [totalPages, setTotalPages] = React.useState(1);
+  const [total, setTotal] = React.useState(0);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [refreshVersion, setRefreshVersion] = React.useState(0);
 
-  const refreshAll = React.useCallback(() => {
-    setSummaryRefresh((current) => current + 1);
-    void collection.refresh();
-  }, [collection]);
+  React.useEffect(() => {
+    const timeout = window.setTimeout(() => setDebouncedQuery(query), 300);
+    return () => window.clearTimeout(timeout);
+  }, [query]);
+
+  React.useEffect(
+    () => setPage(1),
+    [debouncedQuery, status, sourceType, activity, dateFrom, dateTo, sort]
+  );
 
   React.useEffect(() => {
     let active = true;
-    const timeout = window.setTimeout(() => {
-      api
-        .get('/admin/leads/summary', {
-          params: {
-            search: collection.query || undefined,
-            status: collection.status !== 'all' ? collection.status : undefined,
-            activity: collection.activity !== 'all' ? collection.activity : undefined,
-          },
-        })
-        .then((response) => {
-          if (active) setSummary(response.data?.data ?? null);
-        })
-        .catch(() => {
-          if (active) setSummaryError(true);
-        });
-    }, 300);
+    const params = {
+      search: debouncedQuery || undefined,
+      status: status !== 'all' ? status : undefined,
+      sourceType: sourceType !== 'all' ? sourceType : undefined,
+      activity: activity !== 'all' ? activity : undefined,
+      dateFrom: dateFrom || undefined,
+      dateTo: dateTo || undefined,
+      sort,
+      page,
+      limit: 10,
+    };
+    setLoading(true);
+    setError(null);
+    Promise.all([
+      api.get<AdminListResponse>('/admin/leads', { params }),
+      api.get<{ data: LeadSummaryData }>('/admin/leads/summary', { params }),
+    ])
+      .then(([listResponse, summaryResponse]) => {
+        if (!active) return;
+        setRows((listResponse.data?.data || []).map(toLeadEntity));
+        const pagination = listResponse.data?.pagination;
+        setPage(pagination?.page || 1);
+        setTotalPages(pagination?.pages || 1);
+        setTotal(pagination?.total || 0);
+        setSummary(summaryResponse.data?.data || null);
+      })
+      .catch((requestError: any) => {
+        if (active) setError(requestError?.message || 'Unable to load leads.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
-      window.clearTimeout(timeout);
       active = false;
     };
-  }, [collection.query, collection.status, collection.activity, collection.page, summaryRefresh]);
+  }, [debouncedQuery, status, sourceType, activity, dateFrom, dateTo, sort, page, refreshVersion]);
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Lead Intelligence"
-        title="Leads"
-        description="Track verified document access and product interest signals."
-        breadcrumbs={[
-          { to: '/dashboard', label: 'Admin' },
-          { to: '/leads', label: 'Leads' },
-        ]}
-        action={
-          <Button type="button" variant="outline" onClick={refreshAll}>
+    <main className="lead-module-page">
+      <header className="lead-module-header">
+        <div>
+          <span className="lead-module-eyebrow">Lead intelligence</span>
+          <h1>Leads</h1>
+          <p>Customer submissions and brochure engagement</p>
+        </div>
+        <div className="lead-module-actions">
+          <button
+            type="button"
+            className="lead-module-button"
+            onClick={() => setRefreshVersion((value) => value + 1)}
+          >
+            <RefreshCw />
             Refresh
-          </Button>
-        }
-        meta={
-          <span className="inline-flex rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-bold text-primary">
-            {collection.total} records
-          </span>
-        }
+          </button>
+        </div>
+      </header>
+      <LeadMetricCards summary={summary} total={total} />
+      <LeadToolbar
+        query={query}
+        onQueryChange={setQuery}
+        status={status}
+        onStatusChange={setStatus}
+        sourceType={sourceType}
+        onSourceTypeChange={setSourceType}
+        activity={activity}
+        onActivityChange={setActivity}
+        dateFrom={dateFrom}
+        onDateFromChange={setDateFrom}
+        dateTo={dateTo}
+        onDateToChange={setDateTo}
+        sort={sort}
+        onSortChange={setSort}
+        onRefresh={() => setRefreshVersion((value) => value + 1)}
       />
-
-      <PageContainer className="leads-page space-y-6">
-        {summaryError && (
-          <p className="text-sm text-muted-foreground">Aggregate lead metrics are unavailable.</p>
-        )}
-        <LeadsSummary summary={summary} total={collection.total} />
-        <LeadsToolbar
-          query={collection.query}
-          onQueryChange={collection.setQuery}
-          status={collection.status}
-          onStatusChange={collection.setStatus}
-          activity={collection.activity}
-          onActivityChange={collection.setActivity}
-          onRefresh={refreshAll}
-        />
-        <LeadsTable
-          rows={collection.rows}
-          loading={collection.loading}
-          error={collection.error}
-          page={collection.page}
-          totalPages={collection.totalPages}
-          onPageChange={collection.setPage}
-          onView={(row: DataEntity) => navigate(`/leads/${row.id}`)}
-        />
-      </PageContainer>
-    </>
+      <LeadViewToggle value={viewMode} onChange={setViewMode} />
+      <LeadCollection
+        rows={rows}
+        loading={loading}
+        error={error}
+        viewMode={viewMode}
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        onView={(lead) => navigate(`/leads/${lead.id}`)}
+      />
+    </main>
   );
 }

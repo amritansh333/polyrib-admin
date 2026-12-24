@@ -120,6 +120,7 @@ export type BackendEntityDto = {
   lastName?: string;
   fullName?: string;
   submissionId?: string;
+  __v?: number;
   downloadCount?: number;
   viewCount?: number;
   companyName?: string;
@@ -140,6 +141,8 @@ export type BackendEntityDto = {
     brochureName?: string;
     downloadedAt?: string;
     sessionId?: string;
+    ip?: string;
+    userAgent?: string;
     status?: string;
   }>;
   viewHistory?: Array<{
@@ -152,6 +155,8 @@ export type BackendEntityDto = {
     brochureName?: string;
     viewedAt?: string;
     sessionId?: string;
+    ip?: string;
+    userAgent?: string;
   }>;
   brochureDownloads?: Array<{
     productId?: string;

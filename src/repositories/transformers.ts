@@ -143,6 +143,25 @@ export function toDataEntity(dto: BackendEntityDto): DataEntity {
   return entity;
 }
 
+export function toLeadEntity(dto: BackendEntityDto): DataEntity {
+  const mongoId =
+    typeof dto._id === 'string' && /^[a-f\d]{24}$/i.test(dto._id)
+      ? dto._id
+      : typeof dto.id === 'string' && /^[a-f\d]{24}$/i.test(dto.id)
+        ? dto.id
+        : '';
+
+  if (!mongoId) {
+    throw new Error('The Leads API returned a record without a valid MongoDB ID.');
+  }
+
+  return {
+    ...toDataEntity(dto),
+    id: mongoId,
+    _id: dto._id || mongoId,
+  };
+}
+
 export function toProductListParams(params: ResourceListParams = {}) {
   return {
     search: params.query || undefined,

@@ -1,38 +1,84 @@
 import React from 'react';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import PageHeader from '../components/PageHeader';
-import PageContainer from '../components/PageContainer';
-import Button from '../components/Button';
-import EmptyState from '../components/EmptyState';
-import LoadingSkeleton from '../components/LoadingSkeleton';
-import useResourceItem from '../hooks/useResourceItem';
 import api from '../lib/api';
-import {
-  LeadAdditionalInformation,
-  LeadActivitySummary,
-  LeadContactCard,
-  LeadDownloadHistory,
-  LeadProductCard,
-  LeadVerificationCard,
-  LeadViewHistory,
-} from '../components/leads/LeadDetailSections';
+import type { ApiErrorPayload } from '../lib/apiClient';
+import type { BackendEntityDto } from '../repositories/dto';
+import { toLeadEntity } from '../repositories/transformers';
+import type { DataEntity } from '../types/admin';
+import LeadProfile from '../features/leads/components/LeadProfile';
+import LeadContext from '../features/leads/components/LeadContext';
+import LeadVerification from '../features/leads/components/LeadVerification';
+import LeadActivityStats from '../features/leads/components/LeadActivityStats';
+import LeadDownloadHistory from '../features/leads/components/LeadDownloadHistory';
+import LeadViewHistory from '../features/leads/components/LeadViewHistory';
+import LeadTimeline from '../features/leads/components/LeadTimeline';
+import { leadName } from '../features/leads/leadUtils';
+import '../features/leads/styles/leads.css';
 
-type LeadProduct = {
-  name?: string;
-  slug?: string;
-  image?: string;
-  currentRoute?: string;
-};
+type LeadLoadError =
+  | { kind: 'invalid' }
+  | { kind: 'notFound' }
+  | { kind: 'server'; message: string }
+  | { kind: 'network'; message: string };
+
+function isMongoObjectId(value?: string): value is string {
+  return Boolean(value && /^[a-f\d]{24}$/i.test(value));
+}
 
 export default function LeadDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { item, loading, error, refresh } = useResourceItem('leads', id);
-  const [product, setProduct] = React.useState<LeadProduct | null>(null);
+  const [item, setItem] = React.useState<DataEntity | null>(null);
+  const [loading, setLoading] = React.useState(isMongoObjectId(id));
+  const [error, setError] = React.useState<LeadLoadError | null>(null);
+  const [refreshVersion, setRefreshVersion] = React.useState(0);
+  const [product, setProduct] = React.useState<DataEntity | null>(null);
 
   React.useEffect(() => {
-    if (item?.sourceType === 'resources' || !item?.productId) {
+    let active = true;
+    setItem(null);
+    setError(null);
+    if (!isMongoObjectId(id)) {
+      setLoading(false);
+      setError({ kind: 'invalid' });
+      return () => {
+        active = false;
+      };
+    }
+
+    setLoading(true);
+    api
+      .get<{ data: BackendEntityDto }>(`/admin/leads/${id}`)
+      .then((response) => {
+        if (active) setItem(toLeadEntity(response.data.data));
+      })
+      .catch((requestError: ApiErrorPayload) => {
+        if (!active) return;
+        if (requestError?.status === 404) {
+          setError({ kind: 'notFound' });
+        } else if (requestError?.status === 400) {
+          setError({ kind: 'invalid' });
+        } else if (requestError?.status && requestError.status >= 500) {
+          setError({ kind: 'server', message: requestError.message });
+        } else {
+          setError({
+            kind: 'network',
+            message: requestError?.message || 'Check your network connection and try again.',
+          });
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [id, refreshVersion]);
+
+  React.useEffect(() => {
+    if (!item?.productId || item.sourceType === 'resources') {
       setProduct(null);
       return;
     }
@@ -42,16 +88,7 @@ export default function LeadDetailPage() {
       .then((response) => {
         if (!active) return;
         const payload = response.data?.data;
-        const productData = payload?.product ?? payload;
-        setProduct(
-          productData
-            ? {
-                name: productData.name,
-                slug: productData.slug,
-                image: productData.image,
-              }
-            : null
-        );
+        setProduct(payload?.product ?? payload ?? null);
       })
       .catch(() => {
         if (active) setProduct(null);
@@ -59,69 +96,76 @@ export default function LeadDetailPage() {
     return () => {
       active = false;
     };
-  }, [item?.productId]);
+  }, [item?.productId, item?.sourceType]);
 
-  const fullName =
-    [item?.firstName, item?.lastName].filter(Boolean).join(' ').trim() || 'Lead Details';
+  const refresh = React.useCallback(() => {
+    setRefreshVersion((version) => version + 1);
+  }, []);
+  const leadNameText = item ? leadName(item) : 'Lead details';
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Lead Intelligence"
-        title={fullName}
-        description={item?.companyName || 'Lead detail and brochure engagement'}
-        breadcrumbs={[
-          { to: '/dashboard', label: 'Admin' },
-          { to: '/leads', label: 'Leads' },
-          { to: `/leads/${id}`, label: 'Lead Details' },
-        ]}
-        action={
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" onClick={() => navigate('/leads')}>
-              <ArrowLeft className="h-4 w-4" />
-              Back to Leads
-            </Button>
-            {item && (
-              <Button type="button" variant="outline" onClick={refresh}>
-                <RefreshCw className="h-4 w-4" />
-                Refresh
-              </Button>
-            )}
-          </div>
-        }
-        meta={
-          item?.status ? (
-            <span className={`lead-status ${String(item.status).toLowerCase()}`}>
-              {String(item.status).replace(/_/g, ' ')}
-            </span>
-          ) : undefined
-        }
-      />
-
-      <PageContainer className="lead-detail-page">
-        {loading && <LoadingSkeleton className="h-80 w-full" />}
-        {error && <EmptyState title="Unable to load record" description={error} />}
-        {!loading && !item && (
-          <EmptyState title="Record not found" description="The requested lead is unavailable." />
-        )}
-        {item && (
-          <div className="grid gap-4">
-            <div className="lead-detail-grid">
-              <div className="lead-detail-main grid gap-4">
-                <LeadContactCard item={item} />
-              </div>
-              <aside className="lead-detail-side grid content-start gap-4">
-                <LeadProductCard item={item} product={product} />
-                <LeadVerificationCard item={item} />
-              </aside>
+    <main className="lead-detail-module">
+      <header className="lead-module-header">
+        <div>
+          <span className="lead-module-eyebrow">Lead intelligence</span>
+          <h1>{leadNameText}</h1>
+          <p>{item?.companyName || 'Complete customer engagement journey'}</p>
+        </div>
+        <div className="lead-module-actions">
+          <button type="button" className="lead-module-button" onClick={() => navigate('/leads')}>
+            <ArrowLeft />
+            Back to leads
+          </button>
+          {item && (
+            <button type="button" className="lead-module-button" onClick={refresh}>
+              <RefreshCw />
+              Refresh
+            </button>
+          )}
+        </div>
+      </header>
+      {loading && <div className="lead-loading">Loading lead details…</div>}
+      {error?.kind === 'invalid' && (
+        <div className="lead-empty-state">
+          <strong>Invalid lead link</strong>
+          <span>This URL does not contain a valid MongoDB lead ID.</span>
+        </div>
+      )}
+      {error?.kind === 'notFound' && (
+        <div className="lead-empty-state">
+          <strong>Lead not found</strong>
+          <span>No lead exists for this MongoDB ID.</span>
+        </div>
+      )}
+      {error?.kind === 'server' && (
+        <div className="lead-empty-state">
+          <strong>Unable to load lead details</strong>
+          <span>{error.message}</span>
+        </div>
+      )}
+      {error?.kind === 'network' && (
+        <div className="lead-empty-state">
+          <strong>Connection problem</strong>
+          <span>{error.message}</span>
+        </div>
+      )}
+      {item && (
+        <>
+          <div className="lead-detail-grid">
+            <div className="lead-detail-column">
+              <LeadProfile lead={item} />
+              <LeadVerification lead={item} />
             </div>
-            <LeadActivitySummary item={item} />
-            <LeadViewHistory item={item} />
-            <LeadDownloadHistory item={item} />
-            <LeadAdditionalInformation item={item} />
+            <div className="lead-detail-column">
+              <LeadContext lead={item} product={product} />
+            </div>
           </div>
-        )}
-      </PageContainer>
-    </>
+          <LeadActivityStats lead={item} />
+          <LeadDownloadHistory lead={item} />
+          <LeadViewHistory lead={item} />
+          <LeadTimeline lead={item} />
+        </>
+      )}
+    </main>
   );
 }
