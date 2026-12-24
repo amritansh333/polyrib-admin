@@ -1,710 +1,457 @@
 import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import PageHeader from '../components/PageHeader';
-import PageContainer from '../components/PageContainer';
-import Input from '../components/Input';
-import Textarea from '../components/Textarea';
-import Select from '../components/Select';
-import Button from '../components/Button';
-import DashboardCard from '../components/DashboardCard';
-import { uploadService } from '../services/uploadService';
-import { useToast } from '../providers/ToastProvider';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  Bold,
+  Italic,
+  Link as LinkIcon,
+  List,
+  ListOrdered,
+  Minus,
+  Plus,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 import {
   createAdminNewsEvent,
   getAdminNewsEvent,
-  updateAdminNewsEvent,
+  listAdminNewsEvents,
   publishAdminNewsEvent,
   unpublishAdminNewsEvent,
-  featureAdminNewsEvent,
-  listAdminNewsEvents,
+  updateAdminNewsEvent,
+  type AdminNewsEventPayload,
 } from '../lib/adminNewsEventsApi';
+import { resolveAdminAssetUrl } from '../lib/assetUrl';
+import { uploadService } from '../services/uploadService';
+import { useToast } from '../providers/ToastProvider';
+import '../styles/event-cms.css';
+
+type GalleryItem = { url: string; alt: string; caption: string; sortOrder: number };
+type VideoItem = { url: string; alt: string; title: string; caption: string; poster: string; sortOrder: number; uploadProgress?: number };
 
 function normalizeSlug(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function sanitizeEventHtml(html: string) {
+  if (!html || typeof DOMParser === 'undefined') return '';
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script,style,iframe,object,embed,form,input,button,link,meta').forEach((node) => node.remove());
+  doc.body.querySelectorAll('*').forEach((node) => {
+    Array.from(node.attributes).forEach((attribute) => {
+      if (!['href', 'title', 'target', 'rel'].includes(attribute.name)) node.removeAttribute(attribute.name);
+      if (attribute.name === 'href' && !/^https?:\/\//i.test(attribute.value) && !attribute.value.startsWith('/') && !attribute.value.startsWith('#')) node.removeAttribute(attribute.name);
+    });
+  });
+  return doc.body.innerHTML;
 }
 
 export default function NewsEventFormPage({ mode }: { mode: 'create' | 'edit' }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-
+  const editorRef = React.useRef<HTMLDivElement>(null);
   const [loading, setLoading] = React.useState(mode === 'edit');
   const [saving, setSaving] = React.useState(false);
-
   const [title, setTitle] = React.useState('');
   const [slug, setSlug] = React.useState('');
   const [slugTouched, setSlugTouched] = React.useState(false);
-  const [type, setType] = React.useState<'News' | 'Event'>('Event');
+  const [slugError, setSlugError] = React.useState('');
   const [excerpt, setExcerpt] = React.useState('');
   const [body, setBody] = React.useState('');
+  const [status, setStatus] = React.useState<'draft' | 'published' | 'archived'>('draft');
+  const [featured, setFeatured] = React.useState(false);
+  const [publishedAt, setPublishedAt] = React.useState('');
   const [coverImage, setCoverImage] = React.useState('');
   const [coverAlt, setCoverAlt] = React.useState('');
+  const [gallery, setGallery] = React.useState<GalleryItem[]>([]);
+  const [videos, setVideos] = React.useState<VideoItem[]>([]);
+  const [eventData, setEventData] = React.useState<Record<string, string>>({});
   const [tags, setTags] = React.useState<string[]>([]);
   const [tagInput, setTagInput] = React.useState('');
-  const [status, setStatus] = React.useState<'draft' | 'published' | 'archived'>('draft');
-  const [publishedAt, setPublishedAt] = React.useState('');
-  const [featured, setFeatured] = React.useState(false);
-
-  // gallery and videos
-  const [gallery, setGallery] = React.useState<
-    Array<{ url: string; alt?: string; caption?: string; sortOrder?: number }>
-  >([]);
-  const [videos, setVideos] = React.useState<Array<any>>([]);
-
-  const [eventData, setEventData] = React.useState<any>({});
-  const [seoMetaTitle, setSeoMetaTitle] = React.useState('');
-  const [seoMetaDescription, setSeoMetaDescription] = React.useState('');
+  const [seoTitle, setSeoTitle] = React.useState('');
+  const [seoDescription, setSeoDescription] = React.useState('');
   const [seoKeywords, setSeoKeywords] = React.useState<string[]>([]);
-  const [seoKeywordInput, setSeoKeywordInput] = React.useState('');
-  const [slugError, setSlugError] = React.useState<string | null>(null);
+  const [keywordInput, setKeywordInput] = React.useState('');
 
   React.useEffect(() => {
-    if (mode === 'edit' && id) {
-      setLoading(true);
-      getAdminNewsEvent(id)
-        .then((it) => {
-          setTitle(it.title || it.name || '');
-          setSlug(it.slug || '');
-          setSlugTouched(true);
-          setType(it.type || 'News');
-          setExcerpt(it.excerpt || '');
-          setBody(it.body || '');
-          setCoverImage(it.coverImage || it.image || '');
-          setCoverAlt(it.coverAlt || '');
-          setTags(it.tags || []);
-          setStatus(it.status || 'draft');
-          setPublishedAt(it.publishedAt || '');
-          setFeatured(!!it.featured);
-          setEventData(it.event || {});
-          setSeoMetaTitle(it.seo?.metaTitle || '');
-          setSeoMetaDescription(it.seo?.metaDescription || '');
-          setSeoKeywords(it.seo?.keywords || []);
-          setGallery(it.gallery || []);
-          setVideos(it.videos || []);
-        })
-        .catch((err) => {
-          console.error(err);
-          toast?.danger('Unable to load item');
-        })
-        .finally(() => setLoading(false));
-    }
-  }, [id, mode]);
+    if (mode !== 'edit' || !id) return;
+    setLoading(true);
+    getAdminNewsEvent(id)
+      .then((item) => {
+        setTitle(item.title || '');
+        setSlug(item.slug || '');
+        setSlugTouched(true);
+        setExcerpt(item.excerpt || '');
+        setBody(item.body || '');
+        setStatus(item.status || 'draft');
+        setFeatured(!!item.featured);
+        setPublishedAt(item.publishedAt ? String(item.publishedAt).slice(0, 16) : '');
+        setCoverImage(item.coverImage || '');
+        setCoverAlt(item.coverAlt || '');
+        setGallery((item.gallery || []).map((entry: any, index: number) => ({ url: entry.url || '', alt: entry.alt || '', caption: entry.caption || '', sortOrder: entry.sortOrder ?? index + 1 })));
+        setVideos((item.videos || []).map((entry: any, index: number) => ({ url: entry.url || '', alt: entry.alt || '', title: entry.title || '', caption: entry.caption || '', poster: entry.poster || '', sortOrder: entry.sortOrder ?? index + 1 })));
+        setEventData(Object.fromEntries(Object.entries(item.event || {}).map(([key, value]) => [
+          key,
+          value == null ? '' :
+            (key === 'startDate' || key === 'endDate') && typeof value === 'string'
+              ? value.slice(0, 16)
+              : String(value),
+        ])));
+        setTags(item.tags || []);
+        setSeoTitle(item.seo?.metaTitle || '');
+        setSeoDescription(item.seo?.metaDescription || '');
+        setSeoKeywords(item.seo?.keywords || []);
+      })
+      .catch(() => toast.push('Unable to load event.', 'error'))
+      .finally(() => setLoading(false));
+  }, [id, mode, toast]);
 
   React.useEffect(() => {
-    if (!slugTouched) {
-      setSlug(normalizeSlug(title));
-    }
+    if (!slugTouched) setSlug(normalizeSlug(title));
   }, [title, slugTouched]);
 
   React.useEffect(() => {
-    let mounted = true;
-    async function validateSlug() {
-      if (!slug) {
-        setSlugError(null);
-        return;
-      }
-      try {
-        // try to detect existing items with same slug
-        const resp: any = await listAdminNewsEvents({ page: 1, limit: 1, slug });
-        const rows = Array.isArray(resp.items ? resp.items : resp) ? resp.items || resp : [];
-        if (!mounted) return;
-        if (rows.length > 0) {
-          const found = rows[0];
-          const foundId = found._id || found.id;
-          if (mode === 'create' || (mode === 'edit' && String(foundId) !== String(id))) {
-            setSlugError('Slug already in use');
-            return;
-          }
-        }
-        setSlugError(null);
-      } catch (err) {
-        // ignore errors for slug check
-        setSlugError(null);
-      }
-    }
+    if (editorRef.current && editorRef.current.innerHTML !== body) editorRef.current.innerHTML = body;
+  }, [loading, body]);
 
-    const t = setTimeout(validateSlug, 500);
-    return () => {
-      mounted = false;
-      clearTimeout(t);
-    };
+  React.useEffect(() => {
+    if (!slug) { setSlugError(''); return; }
+    const timer = window.setTimeout(async () => {
+      try {
+        const response: any = await listAdminNewsEvents({ page: 1, limit: 1, slug, type: 'Event' });
+        const row = response.items?.[0];
+        const rowId = row?._id || row?.id;
+        setSlugError(row && (mode === 'create' || String(rowId) !== String(id)) ? 'Slug is already in use' : '');
+      } catch {
+        setSlugError('');
+      }
+    }, 450);
+    return () => window.clearTimeout(timer);
   }, [slug, id, mode]);
 
-  const handleUploadCover = async (file: File) => {
+  const updateEventField = (key: string, value: string) =>
+    setEventData((current) => ({ ...current, [key]: value }));
+
+  const uploadCover = async (file?: File) => {
+    if (!file) return;
     try {
-      const uploaded = await uploadService.uploadImage(file, { resourceKey: 'news-events' });
+      const uploaded = await uploadService.uploadImage(file, { resourceKey: `events/${normalizeSlug(slug || title || 'event')}/cover` });
       setCoverImage(uploaded.url);
-      toast?.success('Cover uploaded');
-    } catch (err) {
-      console.error(err);
-      toast?.danger('Upload failed');
+      toast.push('Cover image uploaded.', 'success');
+    } catch (error: any) {
+      toast.push(error?.message || 'Cover upload failed.', 'error');
     }
   };
 
-  const handleUploadGallery = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
+  const uploadGallery = async (files: FileList | null) => {
+    if (!files?.length) return;
     try {
-      const arr = Array.from(files);
-      const uploaded = await uploadService.uploadMultipart(arr, {
-        resourceKey: 'news-events/gallery',
-      });
-      const newItems = uploaded.map((u, idx) => ({
-        url: u.url,
-        alt: '',
-        caption: '',
-        sortOrder: gallery.length + idx + 1,
-      }));
-      setGallery((cur) => [...cur, ...newItems]);
-      toast?.success('Gallery images uploaded');
-    } catch (err) {
-      console.error(err);
-      toast?.danger('Gallery upload failed');
+      const uploaded = await uploadService.uploadMultipart(Array.from(files), { resourceKey: `events/${normalizeSlug(slug || title || 'event')}/gallery` });
+      setGallery((current) => [...current, ...uploaded.map((item, index) => ({ url: item.url, alt: '', caption: '', sortOrder: current.length + index + 1 }))]);
+      toast.push('Gallery images uploaded.', 'success');
+    } catch (error: any) {
+      toast.push(error?.message || 'Gallery upload failed.', 'error');
     }
   };
 
-  const removeGalleryItem = (index: number) =>
-    setGallery((cur) =>
-      cur.filter((_, i) => i !== index).map((item, i) => ({ ...item, sortOrder: i + 1 }))
-    );
-  const moveGalleryItem = (from: number, to: number) =>
-    setGallery((cur) => {
-      const arr = [...cur];
-      const item = arr.splice(from, 1)[0];
-      arr.splice(to, 0, item);
-      return arr.map((item, i) => ({ ...item, sortOrder: i + 1 }));
+  const updateGallery = (index: number, patch: Partial<GalleryItem>) =>
+    setGallery((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item));
+
+  const removeGallery = (index: number) =>
+    setGallery((current) => current.filter((_, itemIndex) => itemIndex !== index).map((item, itemIndex) => ({ ...item, sortOrder: itemIndex + 1 })));
+
+  const moveGallery = (index: number, direction: -1 | 1) => {
+    setGallery((current) => {
+      const target = index + direction;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next.map((item, itemIndex) => ({ ...item, sortOrder: itemIndex + 1 }));
     });
-
-  const handleAddVideo = () => {
-    setVideos((cur) => [
-      ...cur,
-      { provider: 'youtube', videoId: '', url: '', poster: '', title: '', caption: '', alt: '', sortOrder: cur.length + 1 },
-    ]);
-  };
-  const removeVideo = (index: number) =>
-    setVideos((cur) => cur.filter((_, i) => i !== index).map((item, i) => ({ ...item, sortOrder: i + 1 })));
-  const updateVideo = (index: number, patch: any) =>
-    setVideos((cur) => cur.map((v, i) => (i === index ? { ...v, ...patch } : v)));
-  const uploadVideoPoster = async (file: File, index: number) => {
-    try {
-      const u = await uploadService.uploadImage(file, { resourceKey: 'news-events/videos' });
-      updateVideo(index, { poster: u.url });
-      toast?.success('Poster uploaded');
-    } catch (err) {
-      console.error(err);
-      toast?.danger('Poster upload failed');
-    }
   };
 
-  const handleUploadVideo = async (file: File, index: number) => {
+  const updateVideo = (index: number, patch: Partial<VideoItem>) =>
+    setVideos((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item));
+
+  const uploadVideo = async (file: File, index: number) => {
     try {
       const uploaded = await uploadService.uploadVideo(file, {
-        resourceKey: `events/${slug || 'event'}`,
-        onUploadProgress: (progress) => {
-          updateVideo(index, { uploadProgress: progress });
-        },
+        resourceKey: `events/${normalizeSlug(slug || title || 'event')}/videos`,
+        onUploadProgress: (progress) => updateVideo(index, { uploadProgress: progress }),
       });
-      updateVideo(index, { url: uploaded.url, videoId: uploaded.url, uploadProgress: 100 });
-      toast?.success('Video uploaded');
-    } catch {
-      toast?.danger('Video upload failed');
+      updateVideo(index, { url: uploaded.url, uploadProgress: 100 });
+      toast.push('Video uploaded.', 'success');
+    } catch (error: any) {
+      toast.push(error?.message || 'Video upload failed.', 'error');
     }
+  };
+
+  const removeVideo = (index: number) =>
+    setVideos((current) => current.filter((_, itemIndex) => itemIndex !== index).map((item, itemIndex) => ({ ...item, sortOrder: itemIndex + 1 })));
+
+  const moveVideo = (index: number, direction: -1 | 1) => {
+    setVideos((current) => {
+      const target = index + direction;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next.map((item, itemIndex) => ({ ...item, sortOrder: itemIndex + 1 }));
+    });
   };
 
   const addTag = () => {
-    const v = tagInput.trim();
-    if (!v) return;
-    setTags((cur) => Array.from(new Set([...cur, normalizeSlug(v) || v])));
+    const value = normalizeSlug(tagInput);
+    if (value) setTags((current) => Array.from(new Set([...current, value])));
     setTagInput('');
   };
 
-  const removeTag = (t: string) => setTags((cur) => cur.filter((x) => x !== t));
+  const addKeyword = () => {
+    const value = keywordInput.trim();
+    if (value) setSeoKeywords((current) => Array.from(new Set([...current, value])));
+    setKeywordInput('');
+  };
 
-  const validatePayload = () => {
-    if (!title.trim()) {
-      toast?.danger('Title is required');
+  const formatCommand = (command: string, value?: string) => {
+    editorRef.current?.focus();
+    document.execCommand(command, false, value);
+    setBody(sanitizeEventHtml(editorRef.current?.innerHTML || ''));
+  };
+
+  const validate = () => {
+    if (!title.trim()) { toast.push('Title is required.', 'error'); return false; }
+    if (!slug.trim()) { toast.push('Slug is required.', 'error'); return false; }
+    if (slugError) { toast.push(slugError, 'error'); return false; }
+    if (eventData.startDate && eventData.endDate && new Date(eventData.endDate) < new Date(eventData.startDate)) {
+      toast.push('End date cannot precede start date.', 'error');
       return false;
     }
-    if (!slug.trim()) {
-      toast?.danger('Slug is required');
-      return false;
-    }
-    if (!excerpt.trim()) {
-      toast?.danger('Excerpt is required');
-      return false;
-    }
-    if (slugError) {
-      toast?.danger(slugError);
-      return false;
-    }
-    if (
-      type === 'Event' &&
-      eventData &&
-      eventData.startDate &&
-      eventData.endDate &&
-      new Date(eventData.endDate) < new Date(eventData.startDate)
-    ) {
-      toast?.danger('Event end date must be after start date');
-      return false;
-    }
-    for (const key of ['eventWebsite', 'registrationUrl']) {
-      const value = eventData[key];
-      if (value && !/^https?:\/\//i.test(value)) {
-        toast?.danger(`${key === 'eventWebsite' ? 'Event website' : 'Registration URL'} must use http(s)`);
-        return false;
-      }
+    for (const [key, label] of [['eventWebsite', 'Event website'], ['registrationUrl', 'Registration URL']] as const) {
+      if (eventData[key] && !/^https?:\/\//i.test(eventData[key])) { toast.push(`${label} must use http(s)://`, 'error'); return false; }
     }
     return true;
   };
 
-  const handleSave = async () => {
-    if (!validatePayload()) return;
+  const save = async () => {
+    if (!validate()) return;
     setSaving(true);
-    const payload: any = {
-      type,
-      title,
+    const cleanedBody = sanitizeEventHtml(editorRef.current?.innerHTML || body);
+    const payload: AdminNewsEventPayload & { gallery: GalleryItem[]; videos: VideoItem[] } = {
+      type: 'Event',
+      title: title.trim(),
       slug,
       excerpt,
-      body,
+      body: cleanedBody,
       coverImage,
-      coverAlt: coverAlt || title,
+      coverAlt,
       tags,
       featured,
       status,
       publishedAt: publishedAt || undefined,
-      seo: {
-        metaTitle: seoMetaTitle,
-        metaDescription: seoMetaDescription,
-        keywords: seoKeywords,
-      },
       event: eventData,
       gallery,
       videos,
+      seo: { metaTitle: seoTitle, metaDescription: seoDescription, keywords: seoKeywords },
     };
-
     try {
-      if (mode === 'create') {
-        const created = await createAdminNewsEvent(payload);
-        toast?.success('Created');
-        navigate(`/news-events/${created._id || created.id}`);
-      } else if (mode === 'edit' && id) {
-        const updated = await updateAdminNewsEvent(id, payload);
-        toast?.success('Saved');
-        navigate(`/news-events/${updated._id || updated.id}`);
-      }
-    } catch (err: any) {
-      console.error(err);
-      toast?.danger(err?.message || 'Save failed');
+      const saved = mode === 'create'
+        ? await createAdminNewsEvent(payload)
+        : await updateAdminNewsEvent(id!, payload);
+      toast.push(mode === 'create' ? 'Event created.' : 'Event saved.', 'success');
+      navigate(`/events/${saved._id || saved.id}`);
+    } catch (error: any) {
+      toast.push(error?.message || 'Unable to save event.', 'error');
     } finally {
       setSaving(false);
     }
   };
 
-  const handlePublish = async () => {
+  const publish = async () => {
     if (!id) return;
     try {
       await publishAdminNewsEvent(id);
-      toast?.success('Published');
       setStatus('published');
-    } catch (err) {
-      console.error(err);
-      toast?.danger('Publish failed');
+      toast.push('Event published.', 'success');
+    } catch {
+      toast.push('Unable to publish event.', 'error');
     }
   };
 
-  const handleUnpublish = async () => {
+  const unpublish = async () => {
     if (!id) return;
     try {
       await unpublishAdminNewsEvent(id);
-      toast?.success('Unpublished');
       setStatus('draft');
-    } catch (err) {
-      console.error(err);
-      toast?.danger('Unpublish failed');
+      toast.push('Event moved to draft.', 'success');
+    } catch {
+      toast.push('Unable to update publication.', 'error');
     }
   };
 
+  if (loading) return <div className="event-cms"><div className="event-detail-skeleton" /></div>;
+
   return (
-    <PageContainer>
-      <PageHeader eyebrow="Website Content" title={mode === 'create' ? 'New Item' : 'Edit Item'} />
+    <div className="event-cms event-form">
+      <header className="event-page-header event-form-header">
+        <div>
+          <nav className="event-breadcrumb"><button type="button" onClick={() => navigate('/events')}>Events & Exhibitions</button><b>/</b><span>{mode === 'create' ? 'New event' : 'Edit event'}</span></nav>
+          <h1>{mode === 'create' ? 'Create new event' : 'Edit event'}</h1>
+          <p>{mode === 'create' ? 'Add exhibition details, photographs, videos and SEO.' : 'Update event details and media.'}</p>
+        </div>
+        <div className="event-detail-actions">
+          <button type="button" className="event-button event-button-secondary" onClick={() => navigate('/events')}><ArrowLeft /> Cancel</button>
+          {mode === 'edit' && (status === 'published'
+            ? <button type="button" className="event-button event-button-secondary" onClick={() => void unpublish()}>Unpublish</button>
+            : <button type="button" className="event-button event-button-secondary" onClick={() => void publish()}>Publish</button>)}
+          <button type="button" className="event-button event-button-primary" disabled={saving} onClick={() => void save()}>{saving ? 'Saving...' : mode === 'create' ? 'Create event' : 'Save changes'}</button>
+        </div>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
-          <div className="mb-4">
-            <label className="block text-sm font-medium">Title</label>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} />
-          </div>
-
-          <div className="mb-4">
-            <label className="block text-sm font-medium">Slug</label>
-            <Input
-              value={slug}
-              onChange={(e) => {
-                setSlug(e.target.value);
-                setSlugTouched(true);
-              }}
-            />
-            {slugError && <p className="text-sm text-red-600">{slugError}</p>}
-          </div>
-
-          <div className="mb-4">
-            <label className="block text-sm font-medium">Type</label>
-            <Select
-              value={type}
-              onChange={(e: any) => setType(e.target.value)}
-              options={[
-                { label: 'News', value: 'News' },
-                { label: 'Event', value: 'Event' },
-              ]}
-            />
-          </div>
-
-          <div className="mb-4">
-            <label className="block text-sm font-medium">Excerpt</label>
-            <Textarea value={excerpt} onChange={(e) => setExcerpt(e.target.value)} />
-          </div>
-
-          <div className="mb-4">
-            <label className="block text-sm font-medium">Body (HTML)</label>
-            <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={12} />
-          </div>
-
-          <div className="mb-4">
-            <label className="block text-sm font-medium">Cover Image</label>
-            <div className="flex gap-2 items-center">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => e.target.files && handleUploadCover(e.target.files[0])}
-              />
-              {coverImage && <img src={coverImage} alt="cover" className="h-16 rounded-2xl object-cover" />}
+      <div className="event-form-layout">
+        <main>
+          <section className="event-form-section">
+            <div className="event-section-heading"><div><span>Section A</span><h2>Basic event details</h2></div></div>
+            <div className="event-form-grid">
+              <label className="event-field event-field-wide"><span>Title *</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Exhibition or event title" /></label>
+              <label className="event-field event-field-wide"><span>Slug *</span><input value={slug} onChange={(event) => { setSlug(normalizeSlug(event.target.value)); setSlugTouched(true); }} placeholder="event-slug" />{slugError && <small className="event-field-error">{slugError}</small>}</label>
+              <label className="event-field event-field-wide"><span>Excerpt</span><textarea value={excerpt} onChange={(event) => setExcerpt(event.target.value)} rows={3} maxLength={1000} /></label>
             </div>
-          </div>
-          <div className="mb-4">
-            <label className="block text-sm font-medium">Cover Image Alt Text</label>
-            <Input value={coverAlt} onChange={(event) => setCoverAlt(event.target.value)} />
-          </div>
+          </section>
 
-          <DashboardCard title="Event Details" className="mb-6">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div><label className="block text-sm font-medium">Start Date</label><Input type="datetime-local" value={eventData.startDate ? eventData.startDate.slice(0, 16) : ''} onChange={(event) => setEventData((cur: any) => ({ ...cur, startDate: event.target.value }))} /></div>
-              <div><label className="block text-sm font-medium">End Date</label><Input type="datetime-local" value={eventData.endDate ? eventData.endDate.slice(0, 16) : ''} onChange={(event) => setEventData((cur: any) => ({ ...cur, endDate: event.target.value }))} /></div>
+          <section className="event-form-section">
+            <div className="event-section-heading"><div><span>Section B</span><h2>Event information</h2></div></div>
+            <div className="event-form-grid">
+              <label className="event-field"><span>Start date</span><input type="datetime-local" value={eventData.startDate || ''} onChange={(event) => updateEventField('startDate', event.target.value)} /></label>
+              <label className="event-field"><span>End date</span><input type="datetime-local" value={eventData.endDate || ''} onChange={(event) => updateEventField('endDate', event.target.value)} /></label>
               {[
                 ['location', 'Location'],
                 ['city', 'City'],
                 ['country', 'Country'],
                 ['venue', 'Venue'],
-                ['booth', 'Booth Number'],
-                ['eventWebsite', 'Event Website'],
+                ['booth', 'Booth number'],
+                ['eventWebsite', 'Event website'],
                 ['registrationUrl', 'Registration URL'],
               ].map(([key, label]) => (
-                <div key={key}>
-                  <label className="block text-sm font-medium">{label}</label>
-                  <Input type={key === 'eventWebsite' || key === 'registrationUrl' ? 'url' : 'text'} value={eventData[key] || ''} onChange={(event) => setEventData((cur: any) => ({ ...cur, [key]: event.target.value }))} />
-                </div>
+                <label className="event-field" key={key}><span>{label}</span><input type={key.includes('Url') || key === 'eventWebsite' ? 'url' : 'text'} value={eventData[key] || ''} onChange={(event) => updateEventField(key, event.target.value)} /></label>
               ))}
             </div>
-          </DashboardCard>
+          </section>
 
-          <div className="mb-6">
-            <label className="block text-sm font-medium">Gallery</label>
-            <div className="flex gap-2 items-center mb-2">
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={(e) => handleUploadGallery(e.target.files)}
-              />
+          <section className="event-form-section">
+            <div className="event-section-heading"><div><span>Section C</span><h2>Cover photograph</h2></div></div>
+            <div className="event-cover-manager">
+              {coverImage ? (
+                <div className="event-cover-preview-editor"><img src={resolveAdminAssetUrl(coverImage)} alt={coverAlt || title} /><button type="button" onClick={() => setCoverImage('')}><X /> Remove</button></div>
+              ) : <label className="event-upload-drop"><Upload /><strong>Upload cover image</strong><span>JPEG, PNG, WebP or GIF</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => void uploadCover(event.target.files?.[0])} /></label>}
+              {coverImage && <label className="event-field event-cover-upload-replace"><span>Replace cover image</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => void uploadCover(event.target.files?.[0])} /></label>}
+              <label className="event-field event-field-wide"><span>Cover alt text</span><input value={coverAlt} onChange={(event) => setCoverAlt(event.target.value)} /></label>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-              {gallery.map((g, idx) => (
-                <div key={idx} className="overflow-hidden rounded-3xl border p-2">
-                  <img
-                    src={g.url}
-                    alt={g.alt || `Gallery ${idx + 1}`}
-                    className="mb-2 h-24 w-full rounded-2xl object-cover"
-                  />
-                  <Input
-                    placeholder="Alt text"
-                    value={g.alt}
-                    onChange={(e) =>
-                      setGallery((cur) =>
-                        cur.map((it, i) => (i === idx ? { ...it, alt: e.target.value } : it))
-                      )
-                    }
-                  />
-                  <Input
-                    placeholder="Caption"
-                    value={g.caption}
-                    onChange={(e) =>
-                      setGallery((cur) =>
-                        cur.map((it, i) => (i === idx ? { ...it, caption: e.target.value } : it))
-                      )
-                    }
-                  />
-                  <Input
-                    type="number"
-                    min={1}
-                    placeholder="Sort order"
-                    value={g.sortOrder || idx + 1}
-                    onChange={(e) =>
-                      setGallery((cur) =>
-                        cur.map((it, i) => (i === idx ? { ...it, sortOrder: Number(e.target.value) || i + 1 } : it))
-                      )
-                    }
-                  />
-                  <div className="flex gap-2 mt-2">
-                    <Button onClick={() => idx > 0 && moveGalleryItem(idx, idx - 1)}>Up</Button>
-                    <Button
-                      onClick={() => idx < gallery.length - 1 && moveGalleryItem(idx, idx + 1)}
-                    >
-                      Down
-                    </Button>
-                    <Button onClick={() => removeGalleryItem(idx)}>Remove</Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          </section>
 
-          <div className="mb-6">
-            <label className="block text-sm font-medium">Videos</label>
-            <div className="flex gap-2 items-center mb-2">
-              <Button onClick={handleAddVideo}>Add Video</Button>
+          <section className="event-form-section">
+            <div className="event-section-heading"><div><span>Section D</span><h2>Event content</h2></div></div>
+            <div className="event-editor-toolbar">
+              <button type="button" onClick={() => formatCommand('formatBlock', 'h2')} title="Heading">H2</button>
+              <button type="button" onClick={() => formatCommand('formatBlock', 'h3')} title="Subheading">H3</button>
+              <button type="button" onClick={() => formatCommand('bold')} title="Bold"><Bold /></button>
+              <button type="button" onClick={() => formatCommand('italic')} title="Italic"><Italic /></button>
+              <button type="button" onClick={() => formatCommand('insertUnorderedList')} title="Bullet list"><List /></button>
+              <button type="button" onClick={() => formatCommand('insertOrderedList')} title="Numbered list"><ListOrdered /></button>
+              <button type="button" onClick={() => { const url = window.prompt('Link URL'); if (url && /^https?:\/\//i.test(url)) formatCommand('createLink', url); }} title="Link"><LinkIcon /></button>
+              <button type="button" onClick={() => formatCommand('insertParagraph')} title="New paragraph"><Plus /></button>
+              <button type="button" onClick={() => formatCommand('insertHorizontalRule')} title="Divider"><Minus /></button>
             </div>
-            <div className="space-y-4">
-              {videos.map((v, idx) => (
-                <div key={idx} className="overflow-hidden rounded-3xl border p-2">
-                  <div className="flex gap-2">
-                    <Select
-                      value={v.provider}
-                      onChange={(e: any) => updateVideo(idx, { provider: e.target.value })}
-                      options={[
-                        { label: 'YouTube', value: 'youtube' },
-                        { label: 'Vimeo', value: 'vimeo' },
-                        { label: 'Hosted', value: 'hosted' },
-                      ]}
-                    />
-                    <Input
-                      placeholder="Video ID or URL"
-                      value={v.videoId || v.url}
-                      onChange={(e) =>
-                        updateVideo(idx, { videoId: e.target.value, url: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div className="mt-2">
-                    <Input
-                      placeholder="Title"
-                      value={v.title}
-                      onChange={(e) => updateVideo(idx, { title: e.target.value })}
-                    />
-                    <Input
-                      placeholder="Caption"
-                      value={v.caption}
-                      onChange={(e) => updateVideo(idx, { caption: e.target.value })}
-                    />
-                    <Input
-                      placeholder="Alt text"
-                      value={v.alt}
-                      onChange={(e) => updateVideo(idx, { alt: e.target.value })}
-                    />
-                    <Input
-                      type="number"
-                      min={1}
-                      placeholder="Sort order"
-                      value={v.sortOrder || idx + 1}
-                      onChange={(e) => updateVideo(idx, { sortOrder: Number(e.target.value) || idx + 1 })}
-                    />
-                    <div className="mt-2">
-                      <label className="block text-xs font-medium">Upload MP4/WebM video</label>
-                      <input
-                        type="file"
-                        accept="video/mp4,video/webm,video/quicktime"
-                        onChange={(e) => e.target.files?.[0] && handleUploadVideo(e.target.files[0], idx)}
-                      />
-                      {v.uploadProgress !== undefined && v.uploadProgress < 100 && (
-                        <p className="text-xs text-muted-foreground">Uploading: {v.uploadProgress}%</p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 mt-2">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) =>
-                          e.target.files && uploadVideoPoster(e.target.files[0], idx)
-                        }
-                      />
-                      {v.poster && (
-                        <img src={v.poster} alt="poster" className="h-12 rounded-2xl object-cover" />
-                      )}
-                    </div>
-                    <div className="flex gap-2 mt-2">
-                      <Button
-                        onClick={() =>
-                          idx > 0 &&
-                          setVideos((cur) => {
-                            const arr = [...cur];
-                            const it = arr.splice(idx, 1)[0];
-                            arr.splice(idx - 1, 0, it);
-                            return arr;
-                          })
-                        }
-                      >
-                        Up
-                      </Button>
-                      <Button
-                        onClick={() =>
-                          idx < videos.length - 1 &&
-                          setVideos((cur) => {
-                            const arr = [...cur];
-                            const it = arr.splice(idx, 1)[0];
-                            arr.splice(idx + 1, 0, it);
-                            return arr;
-                          })
-                        }
-                      >
-                        Down
-                      </Button>
-                      <Button onClick={() => removeVideo(idx)}>Remove</Button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="mb-4">
-            <label className="block text-sm font-medium">Tags</label>
-            <div className="flex gap-2">
-              <Input
-                value={tagInput}
-                onChange={(e) => setTagInput(e.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault();
-                    void addTag();
-                  }
-                }}
-              />
-              <Button onClick={() => addTag()}>Add</Button>
-            </div>
-            <div className="mt-2 flex gap-2 flex-wrap">
-              {tags.map((t) => (
-                <button
-                  key={t}
-                  onClick={() => removeTag(t)}
-                  className="rounded-full bg-surface-subtle px-2 py-1"
-                >
-                  {t} ×
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <aside className="rounded-3xl border border-border bg-card p-4">
-          <div className="mb-4">
-            <label className="block text-sm font-medium">Status</label>
-            <Select
-              value={status}
-              onChange={(e: any) => setStatus(e.target.value)}
-              options={[
-                { label: 'Draft', value: 'draft' },
-                { label: 'Published', value: 'published' },
-                { label: 'Archived', value: 'archived' },
-              ]}
+            <div
+              ref={editorRef}
+              className="event-rich-editor"
+              contentEditable
+              suppressContentEditableWarning
+              onInput={(event) => setBody(sanitizeEventHtml(event.currentTarget.innerHTML))}
+              data-placeholder="Write the complete event or exhibition story..."
             />
-          </div>
+          </section>
 
-          <div className="mb-4">
-            <label className="block text-sm font-medium">Published At</label>
-            <Input
-              type="datetime-local"
-              value={publishedAt ? publishedAt.slice(0, 16) : ''}
-              onChange={(e) => setPublishedAt(e.target.value)}
-            />
-          </div>
-
-          <div className="mb-4">
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={featured}
-                onChange={(e) => setFeatured(e.target.checked)}
-              />{' '}
-              Featured
-            </label>
-          </div>
-
-          <DashboardCard title="SEO Settings" className="mb-4">
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium">Meta Title</label>
-                <Input value={seoMetaTitle} maxLength={160} onChange={(event) => setSeoMetaTitle(event.target.value)} />
-                <p className="mt-1 text-xs text-muted-foreground">{seoMetaTitle.length}/160</p>
+          <section className="event-form-section">
+            <div className="event-section-heading"><div><span>Section E</span><h2>Photo gallery <em>{gallery.length}</em></h2></div></div>
+            <label className="event-gallery-upload"><Upload /><span>Upload multiple images</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={(event) => void uploadGallery(event.target.files)} /></label>
+            {gallery.length ? (
+              <div className="event-gallery-manager">
+                {[...gallery].sort((a, b) => a.sortOrder - b.sortOrder).map((item, index) => (
+                  <article key={`${item.url}-${index}`}>
+                    <img src={resolveAdminAssetUrl(item.url)} alt={item.alt || `Gallery image ${index + 1}`} />
+                    <label><span>Alt text</span><input value={item.alt} onChange={(event) => updateGallery(index, { alt: event.target.value })} /></label>
+                    <label><span>Caption</span><input value={item.caption} onChange={(event) => updateGallery(index, { caption: event.target.value })} /></label>
+                    <label><span>Sort order</span><input type="number" min={1} value={item.sortOrder} onChange={(event) => updateGallery(index, { sortOrder: Number(event.target.value) || index + 1 })} /></label>
+                    <div className="event-media-item-actions">
+                      <button type="button" disabled={index === 0} onClick={() => moveGallery(index, -1)}><ArrowUp /> Up</button>
+                      <button type="button" disabled={index === gallery.length - 1} onClick={() => moveGallery(index, 1)}><ArrowDown /> Down</button>
+                      <button type="button" className="event-danger-action" onClick={() => removeGallery(index)}><Trash2 /> Remove</button>
+                    </div>
+                  </article>
+                ))}
               </div>
-              <div>
-                <label className="block text-sm font-medium">Meta Description</label>
-                <Textarea value={seoMetaDescription} maxLength={320} onChange={(event) => setSeoMetaDescription(event.target.value)} rows={4} />
-                <p className="mt-1 text-xs text-muted-foreground">{seoMetaDescription.length}/320</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium">Keywords</label>
-                <div className="flex gap-2">
-                  <Input value={seoKeywordInput} onChange={(event) => setSeoKeywordInput(event.target.value)} onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault();
-                      const value = seoKeywordInput.trim();
-                      if (value) setSeoKeywords((current) => Array.from(new Set([...current, value])));
-                      setSeoKeywordInput('');
-                    }
-                  }} />
-                  <Button type="button" onClick={() => {
-                    const value = seoKeywordInput.trim();
-                    if (value) setSeoKeywords((current) => Array.from(new Set([...current, value])));
-                    setSeoKeywordInput('');
-                  }}>Add</Button>
+            ) : <div className="event-section-empty"><ImageIconFallback /><span>No gallery images</span></div>}
+          </section>
+
+          <section className="event-form-section">
+            <div className="event-section-heading"><div><span>Section F</span><h2>Video gallery <em>{videos.length}</em></h2></div></div>
+            <button type="button" className="event-gallery-upload" onClick={() => setVideos((current) => [...current, { url: '', alt: '', title: '', caption: '', poster: '', sortOrder: current.length + 1 }])}><Plus /><span>Add video</span></button>
+            {videos.map((item, index) => (
+              <article className="event-video-manager" key={`${item.url}-${index}`}>
+                {item.url && (
+                  <video controls preload="metadata" poster={item.poster ? resolveAdminAssetUrl(item.poster) : undefined}>
+                    <source src={resolveAdminAssetUrl(item.url)} />
+                  </video>
+                )}
+                <div className="event-form-grid">
+                  <label className="event-field event-field-wide"><span>Video URL or upload</span><input value={item.url} onChange={(event) => updateVideo(index, { url: event.target.value })} placeholder="/uploads/events/video.mp4 or https://..." /></label>
+                  <label className="event-field"><span>Upload MP4, WebM or MOV</span><input type="file" accept="video/mp4,video/webm,video/quicktime" onChange={(event) => event.target.files?.[0] && void uploadVideo(event.target.files[0], index)} /></label>
+                  {typeof item.uploadProgress === 'number' && item.uploadProgress < 100 && <p className="event-upload-progress">Uploading: {item.uploadProgress}%</p>}
+                  <label className="event-field"><span>Poster image URL</span><input value={item.poster} onChange={(event) => updateVideo(index, { poster: event.target.value })} /></label>
+                  <label className="event-field"><span>Alt text</span><input value={item.alt} onChange={(event) => updateVideo(index, { alt: event.target.value })} /></label>
+                  <label className="event-field"><span>Caption</span><input value={item.caption} onChange={(event) => updateVideo(index, { caption: event.target.value })} /></label>
+                  <label className="event-field"><span>Sort order</span><input type="number" min={1} value={item.sortOrder} onChange={(event) => updateVideo(index, { sortOrder: Number(event.target.value) || index + 1 })} /></label>
                 </div>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {seoKeywords.map((keyword) => (
-                    <button key={keyword} type="button" onClick={() => setSeoKeywords((current) => current.filter((item) => item !== keyword))} className="rounded-full border border-border px-2 py-1 text-xs">{keyword} ×</button>
-                  ))}
+                <div className="event-media-item-actions">
+                  <button type="button" disabled={index === 0} onClick={() => moveVideo(index, -1)}><ArrowUp /> Up</button>
+                  <button type="button" disabled={index === videos.length - 1} onClick={() => moveVideo(index, 1)}><ArrowDown /> Down</button>
+                  <button type="button" className="event-danger-action" onClick={() => removeVideo(index)}><Trash2 /> Remove</button>
                 </div>
-              </div>
-            </div>
-          </DashboardCard>
+              </article>
+            ))}
+          </section>
+        </main>
 
-          <div className="flex gap-2 mb-4">
-            <Button onClick={handleSave} disabled={saving}>
-              {mode === 'create' ? 'Create' : 'Save'}
-            </Button>
-            {mode === 'edit' && (
-              <>
-                <Button onClick={handlePublish}>Publish</Button>
-                <Button onClick={handleUnpublish}>Unpublish</Button>
-              </>
-            )}
-          </div>
+        <aside className="event-form-aside">
+          <section className="event-form-section">
+            <div className="event-section-heading"><div><span>Publishing</span><h2>Visibility</h2></div></div>
+            <label className="event-field"><span>Status</span><select value={status} onChange={(event) => setStatus(event.target.value as typeof status)}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
+            <label className="event-field"><span>Published date</span><input type="datetime-local" value={publishedAt} onChange={(event) => setPublishedAt(event.target.value)} /></label>
+            <label className="event-feature-toggle"><input type="checkbox" checked={featured} onChange={(event) => setFeatured(event.target.checked)} /><span>Featured event</span></label>
+          </section>
 
-          {slug && (
-            <div className="mb-4">
-              <p className="text-sm">Preview:</p>
-              <a
-                href={type === 'Event' ? `/events/${slug}` : `/news/${slug}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary underline"
-              >
-                Open on public site
-              </a>
-            </div>
-          )}
+          <section className="event-form-section">
+            <div className="event-section-heading"><div><span>Section G</span><h2>Tags</h2></div></div>
+            <div className="event-dynamic-input"><input value={tagInput} onChange={(event) => setTagInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addTag(); } }} placeholder="Add tag" /><button type="button" onClick={addTag}><Plus /></button></div>
+            <div className="event-tag-list">{tags.map((tag) => <button type="button" key={tag} onClick={() => setTags((current) => current.filter((item) => item !== tag))}>{tag}<X /></button>)}</div>
+          </section>
+
+          <section className="event-form-section">
+            <div className="event-section-heading"><div><span>Section H</span><h2>SEO metadata</h2></div></div>
+            <label className="event-field"><span>Meta title</span><input value={seoTitle} maxLength={160} onChange={(event) => setSeoTitle(event.target.value)} /><small>{seoTitle.length}/160</small></label>
+            <label className="event-field"><span>Meta description</span><textarea value={seoDescription} maxLength={320} rows={4} onChange={(event) => setSeoDescription(event.target.value)} /><small>{seoDescription.length}/320</small></label>
+            <label className="event-dynamic-input"><input value={keywordInput} onChange={(event) => setKeywordInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addKeyword(); } }} placeholder="Add SEO keyword" /><button type="button" onClick={addKeyword}><Plus /></button></label>
+            <div className="event-tag-list">{seoKeywords.map((keyword) => <button type="button" key={keyword} onClick={() => setSeoKeywords((current) => current.filter((item) => item !== keyword))}>{keyword}<X /></button>)}</div>
+          </section>
         </aside>
       </div>
-    </PageContainer>
+    </div>
   );
+}
+
+function ImageIconFallback() {
+  return <Upload />;
 }

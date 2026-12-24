@@ -13,6 +13,15 @@ export type AdminNewsEventPayload = {
   status?: 'draft' | 'published' | 'archived';
   publishedAt?: string;
   seo?: { metaTitle?: string; metaDescription?: string; keywords?: string[] };
+  gallery?: Array<{ url: string; alt?: string; caption?: string; sortOrder?: number }>;
+  videos?: Array<{
+    url: string;
+    alt?: string;
+    title?: string;
+    caption?: string;
+    poster?: string;
+    sortOrder?: number;
+  }>;
   event?: {
     startDate?: string;
     endDate?: string;
