@@ -5,7 +5,6 @@ import {
   FileText,
   FolderTree,
   HelpCircle,
-  Image,
   Layers,
   LockKeyhole,
   Package,
@@ -110,22 +109,6 @@ export const resources: ResourceConfig[] = [
       { label: 'All materials', value: 'all' },
       { label: 'Published', value: 'Published' },
       { label: 'Review', value: 'Review' },
-    ],
-  },
-  {
-    key: 'media-library',
-    title: 'Media Library',
-    eyebrow: 'Assets',
-    description: 'Govern product imagery, brochures, datasheets, and engineering uploads.',
-    basePath: '/media-library',
-    createPath: '/media-library/upload',
-    newLabel: 'Upload Asset',
-    searchPlaceholder: 'Search media assets...',
-    icon: Image,
-    filters: [
-      { label: 'All assets', value: 'all' },
-      { label: 'Images', value: 'Image' },
-      { label: 'Documents', value: 'Document' },
     ],
   },
   {
@@ -466,36 +449,6 @@ export const mockData: Record<string, DataEntity[]> = {
       'PA6'
     ),
   ],
-  'media-library': [
-    media(
-      'A-701',
-      'Polyrib Master Product Catalogue.pdf',
-      'Corporate product catalogue PDF.',
-      'Document',
-      '8.4 MB'
-    ),
-    media(
-      'A-702',
-      'RIPLA Cutting Boards Catalogue.pdf',
-      'Machine component brochure.',
-      'Document',
-      '4.1 MB'
-    ),
-    media(
-      'A-703',
-      'POLYRIB V sheet stack image.jpg',
-      'Product image for UHMW PE sheets.',
-      'Image',
-      '1.8 MB'
-    ),
-    media(
-      'A-704',
-      'ARETE liner installation.jpg',
-      'Application photo for bulk handling liners.',
-      'Image',
-      '2.6 MB'
-    ),
-  ],
   leads: [
     lead(
       'L-801',
@@ -713,19 +666,6 @@ function entity(
     material,
     createdAt: '2026-07-18',
     updatedAt: now,
-  };
-}
-
-function media(
-  id: string,
-  name: string,
-  description: string,
-  category: string,
-  size: string
-): DataEntity {
-  return {
-    ...entity(id, name, description, 'Active', 'Media Team', category),
-    size,
   };
 }
 

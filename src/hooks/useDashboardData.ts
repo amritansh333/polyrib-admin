@@ -79,7 +79,6 @@ export default function useDashboardData({
           'categories',
           'brands',
           'materials',
-          'media-library',
           'leads',
           'users',
           'roles',

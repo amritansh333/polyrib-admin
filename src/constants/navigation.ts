@@ -9,7 +9,6 @@ import {
   CalendarDays,
   Gauge,
   HelpCircle,
-  Image,
   Layers,
   LockKeyhole,
   Package,
@@ -48,7 +47,6 @@ export const sidebarSections: SidebarSection[] = [
       { label: 'Industries', to: '/industries', icon: Building2 },
       { label: 'Brochures', to: '/brochures', icon: Files },
       { label: 'Manufacturing Capabilities', to: '/manufacturing-capabilities', icon: Factory },
-      { label: 'Media Library', to: '/media-library', icon: Image },
     ],
   },
   {

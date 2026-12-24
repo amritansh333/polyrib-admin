@@ -53,7 +53,6 @@ const kpiPaths = [
   '/enquiries',
   '/drawing-requests',
   '/blog',
-  '/media-library',
   '/users',
   '/roles',
 ];
@@ -229,7 +228,7 @@ export default function HomePage() {
         <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
           <DashboardCard
             title="Recent Activity"
-            description="Content, lead, and media movement across the CMS."
+            description="Content and lead activity across the CMS."
             className="xl:col-span-1"
           >
             <ActivityItem
@@ -266,7 +265,7 @@ export default function HomePage() {
               }
               time="Today"
               icon={<Archive className="h-4 w-4" />}
-              status="Media"
+              status="Brochures"
             />
           </DashboardCard>
 
