@@ -1,5 +1,5 @@
 import api from './api';
-import { apiRepository } from '../repositories/apiRepository';
+import type { EntityImage } from '../types/admin';
 
 export type BlogPostType = 'Blog' | 'Gallery';
 export type BlogPostStatus = 'draft' | 'published';
@@ -24,6 +24,8 @@ export type AdminBlogListItem = {
   status: 'Published' | 'Draft';
   category: string;
   image: string;
+  images: EntityImage[];
+  primaryImageId: string | null;
   excerpt: string;
   tags: string[];
   readTime: string;
@@ -82,22 +84,24 @@ type AdminResponse<T> = {
 };
 
 export async function listAdminBlogs(params: AdminBlogListParams) {
-  // Reuse the central apiRepository which already normalizes admin list responses
-  // (rows, pagination) across admin resources. Map caller params to repository params
-  // and convert the repository result into the { items, meta } shape expected here.
-  const repoResult = await apiRepository.list('blog', {
-    query: params.query,
-    status: params.status,
-    page: params.page,
-    pageSize: params.limit,
-    // pass-through other filters via query string handled server-side if needed
-  } as any);
-
-  // Normalize repository rows into the AdminBlogListItem shape. apiRepository.list() returns
-  // rows already normalized to DataEntity for most admin resources; for blog rows some
-  // blog-specific fields may not be present, so provide sensible defaults while preserving
-  // the expected AdminBlogListItem shape returned to callers.
-  const items: AdminBlogListItem[] = (repoResult.rows || []).map((row: any) => ({
+  const response = await api.get<AdminResponse<any[]>>('/admin/blog', {
+    params: {
+      search: params.query,
+      type: params.type,
+      status: params.status,
+      category: params.category,
+      sort: params.sort,
+      page: params.page,
+      limit: params.limit,
+    },
+  });
+  const raw = response.data.data || [];
+  const items: AdminBlogListItem[] = raw.map((row: any) => {
+    const images: EntityImage[] = Array.isArray(row.images) ? row.images : [];
+    const primary = row.primaryImageId
+      ? images.find((image) => image.id === row.primaryImageId)
+      : undefined;
+    return {
     id: String(row.id ?? row._id ?? ''),
     slug: row.slug ?? '',
     type: (row.type as BlogPostType) ?? 'Blog',
@@ -105,7 +109,9 @@ export async function listAdminBlogs(params: AdminBlogListParams) {
     status: String(row.status ?? '').toLowerCase() === 'published' ? 'Published' : 'Draft',
     category: String(row.category ?? ''),
     // repository transformers sometimes place image on `image` or `size` depending on resource
-    image: String(row.image ?? ''),
+    image: String(primary?.url ?? images.find((image) => image.isPrimary)?.url ?? row.image ?? ''),
+    images,
+    primaryImageId: row.primaryImageId ?? null,
     excerpt: String(row.excerpt ?? row.description ?? ''),
     tags: Array.isArray(row.tags) ? row.tags : [],
     readTime: String(
@@ -118,22 +124,36 @@ export async function listAdminBlogs(params: AdminBlogListParams) {
     publishedAt: String(row.publishedAt ?? ''),
     updatedAt: String(row.updatedAt ?? row.updated_at ?? ''),
     createdAt: String(row.createdAt ?? row.created_at ?? ''),
-  }));
+    };
+  });
 
   return {
     items,
     meta: {
-      page: repoResult.page,
-      limit: repoResult.pageSize,
-      total: repoResult.total,
-      pages: repoResult.totalPages,
+      page: response.data.pagination?.page ?? params.page ?? 1,
+      limit: response.data.pagination?.limit ?? params.limit ?? 20,
+      total: response.data.pagination?.total ?? items.length,
+      pages: response.data.pagination?.pages ?? 1,
     },
   };
 }
 
 export async function getAdminBlog(id: string): Promise<AdminBlogDetail> {
   const response = await api.get<AdminResponse<AdminBlogDetail>>(`/admin/blog/${id}`);
-  return response.data.data;
+  const data = response.data.data as any;
+  const images: EntityImage[] = Array.isArray(data.images) ? data.images : [];
+  const primary = data.primaryImageId
+    ? images.find((image) => image.id === data.primaryImageId)
+    : images.find((image) => image.isPrimary);
+  return {
+    ...data,
+    image: String(primary?.url ?? images[0]?.url ?? data.image ?? ''),
+    images,
+    primaryImageId: data.primaryImageId ?? null,
+    galleryImages: Array.isArray(data.galleryImages)
+      ? data.galleryImages
+      : images.map((image) => image.url),
+  } as AdminBlogDetail;
 }
 
 export async function createAdminBlog(payload: AdminBlogPayload) {
