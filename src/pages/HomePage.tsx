@@ -44,9 +44,9 @@ import useDashboardData from '../hooks/useDashboardData';
 
 const kpiPaths = [
   '/products',
-  '/categories',
-  '/subcategories',
   '/brands',
+  '/subcategories',
+  '/categories',
   '/materials',
   '/industries',
   '/leads',
@@ -317,114 +317,6 @@ export default function HomePage() {
             />
           </DashboardCard>
         </section>
-
-        <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <DashboardCard title="Popular Materials" description="Most viewed material families.">
-            <div className="grid gap-3">
-              {materials.map((material) => (
-                <MetricCard
-                  key={material.id}
-                  title={material.material ?? material.category ?? 'Material'}
-                  value={material.name}
-                  description={material.description}
-                  icon={<Layers className="h-4 w-4" />}
-                />
-              ))}
-            </div>
-          </DashboardCard>
-
-          <DashboardCard title="Storage Usage" className="xl:col-span-1">
-            <StorageUsage assetCount={counts['media-library'] ?? 0} />
-          </DashboardCard>
-
-          <DashboardCard title="Quick Actions" description="Common internal admin workflows.">
-            <div className="grid gap-3">
-              <QuickActionCard
-                title="Create product draft"
-                description="Prepare a catalog record for engineering review."
-                icon={<PackagePlus className="h-4 w-4" />}
-                onClick={() => navigate('/products/new')}
-              />
-              <QuickActionCard
-                title="Upload brochure"
-                description="Add a verified PDF to the media library."
-                icon={<FileDown className="h-4 w-4" />}
-                onClick={() => navigate('/media-library/upload')}
-              />
-              <QuickActionCard
-                title="Review enquiries"
-                description="Triage pending customer enquiries."
-                icon={<ClipboardList className="h-4 w-4" />}
-                onClick={() => navigate('/enquiries')}
-              />
-            </div>
-          </DashboardCard>
-        </section>
-
-        <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <DashboardCard
-            title="System Status"
-            description="Operational health across local admin modules."
-          >
-            <StatusRow
-              label="Website Status"
-              status="Live"
-              detail="Public site status indicator is available"
-              icon={<CheckCircle2 className="h-4 w-4" />}
-            />
-            <StatusRow
-              label="Admin Bundle"
-              status="Healthy"
-              detail="React runtime and routing are active"
-              icon={<Activity className="h-4 w-4" />}
-            />
-            <StatusRow
-              label="Mock Repository"
-              status="Ready"
-              detail="Local CRUD, filtering, sorting, and exports are enabled"
-              icon={<Database className="h-4 w-4" />}
-            />
-          </DashboardCard>
-
-          <DashboardCard title="Publishing Timeline" description="Recent governance events.">
-            <Timeline
-              items={products.slice(0, 3).map((product) => ({
-                title: product.name,
-                description: product.description,
-                time: product.updatedAt,
-                tone:
-                  product.status === 'Published'
-                    ? 'green'
-                    : product.status === 'Review'
-                      ? 'amber'
-                      : undefined,
-              }))}
-            />
-          </DashboardCard>
-
-          <DashboardCard
-            title="Foundation Preview"
-            description="Reusable loading and empty states."
-          >
-            {loading ? (
-              <div className="grid gap-3">
-                <LoadingSkeleton className="h-4 w-full" />
-                <LoadingSkeleton className="h-4 w-3/4" />
-                <LoadingSkeleton className="h-20 w-full" />
-              </div>
-            ) : (
-              <EmptyState
-                title="No escalation alerts"
-                description={
-                  repository.source === 'api'
-                    ? 'Critical website, admin, and backend repository checks are currently clear.'
-                    : 'Critical website, admin, and mock repository checks are currently clear.'
-                }
-                icon={<ShieldCheck className="h-5 w-5" />}
-              />
-            )}
-          </DashboardCard>
-        </section>
       </PageContainer>
     </>
   );
@@ -485,61 +377,6 @@ const productColumns: ResourceTableColumn<DataEntity>[] = [
   },
   { key: 'updatedAt', header: 'Updated', sortable: true, render: (row) => row.updatedAt },
 ];
-
-function StorageUsage({ assetCount }: { assetCount: number }) {
-  const used = Math.min(82, 28 + assetCount * 6);
-
-  return (
-    <div>
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="section-label">Storage Usage</p>
-          <h3 className="mt-2 font-heading text-2xl font-bold text-charcoal">{used}% allocated</h3>
-        </div>
-        <HardDrive className="h-8 w-8 text-primary" />
-      </div>
-      <div className="mt-5 h-2 overflow-hidden rounded-full border border-primary/20 bg-primary/10">
-        <div className="h-full rounded-full bg-primary" style={{ width: `${used}%` }} />
-      </div>
-      <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-        <span className="rounded-2xl border border-divider bg-surface-subtle px-2 py-1 text-charcoal-light">
-          Assets {assetCount}
-        </span>
-        <span className="rounded-2xl border border-divider bg-surface-subtle px-2 py-1 text-charcoal-light">
-          PDFs Active
-        </span>
-        <span className="rounded-2xl border border-divider bg-surface-subtle px-2 py-1 text-charcoal-light">
-          Images Active
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function StatusRow({
-  label,
-  status,
-  detail,
-  icon,
-}: {
-  label: string;
-  status: string;
-  detail: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-center gap-3 border-b border-divider py-3 last:border-b-0">
-      <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-        {icon}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-charcoal">{label}</p>
-        <p className="text-xs text-muted-foreground">{detail}</p>
-      </div>
-      <StatusBadge tone="green">{status}</StatusBadge>
-    </div>
-  );
-}
 
 function statusTone(status: DataEntity['status']) {
   if (status === 'Published' || status === 'Active' || status === 'Closed') return 'green';
