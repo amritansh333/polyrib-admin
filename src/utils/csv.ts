@@ -1,20 +1,12 @@
-import type { DataEntity } from '../types/admin';
-
-export function downloadCsv(filename: string, rows: DataEntity[]) {
-  const headers = [
-    'id',
-    'name',
-    'description',
-    'status',
-    'owner',
-    'category',
-    'brand',
-    'updatedAt',
-  ];
-  const body = rows.map((row) =>
+export function downloadCsv(filename: string, rows: unknown[]) {
+  const records = rows.map((row) =>
+    row && typeof row === 'object' ? (row as Record<string, unknown>) : {}
+  );
+  const headers = Array.from(new Set(records.flatMap((row) => Object.keys(row))));
+  const body = records.map((row) =>
     headers
       .map((header) => {
-        const value = row[header as keyof DataEntity] ?? '';
+        const value = row[header] ?? '';
         return `"${String(value).replace(/"/g, '""')}"`;
       })
       .join(',')

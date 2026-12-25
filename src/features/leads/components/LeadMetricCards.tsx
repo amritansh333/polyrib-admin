@@ -4,6 +4,7 @@ import '../styles/leads.css';
 export type LeadSummaryData = {
   totalLeads: number;
   verifiedLeads: number;
+  unverifiedLeads?: number;
   totalBrochureViews: number;
   totalDownloads: number;
   uniqueProductsViewed: number;
@@ -20,6 +21,11 @@ export default function LeadMetricCards({
   const cards = [
     { label: 'Total leads', value: total, icon: Users },
     { label: 'Verified leads', value: summary?.verifiedLeads ?? 0, icon: ShieldCheck },
+    {
+      label: 'Unverified leads',
+      value: summary?.unverifiedLeads ?? Math.max(0, total - (summary?.verifiedLeads ?? 0)),
+      icon: Users,
+    },
     { label: 'Document views', value: summary?.totalBrochureViews ?? 0, icon: Eye },
     { label: 'Downloads', value: summary?.totalDownloads ?? 0, icon: Download },
     { label: 'Products viewed', value: summary?.uniqueProductsViewed ?? 0, icon: Activity },
