@@ -5,6 +5,8 @@ import type { DashboardPayload } from '../features/dashboard/types/dashboard';
 const EMPTY_PAYLOAD: DashboardPayload = {
   counts: {},
   latestProducts: [],
+  latestEnquiries: [],
+  latestDrawingRequests: [],
   latestLeads: [],
   latestDownloads: [],
   latestViews: [],

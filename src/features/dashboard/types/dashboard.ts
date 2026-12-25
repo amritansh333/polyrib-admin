@@ -74,6 +74,43 @@ export type DashboardDownload = {
   status?: string;
 };
 
+export type DashboardEnquiry = {
+  _id?: string;
+  id?: string;
+  fullName?: string;
+  name?: string;
+  company?: string;
+  email?: string;
+  phone?: string;
+  requirement?: string;
+  selectedProducts?: string[];
+  status?: string;
+  assignedTo?: { name?: string; email?: string } | string | null;
+  createdAt?: string;
+};
+
+export type DashboardDrawingRequest = {
+  _id?: string;
+  id?: string;
+  fullName?: string;
+  name?: string;
+  company?: string;
+  email?: string;
+  phone?: string;
+  notes?: string;
+  files?: Array<{
+    fileId?: string;
+    originalFilename?: string;
+    extension?: string;
+    detectedMimeType?: string;
+    previewAvailable?: boolean;
+  }>;
+  status?: string;
+  assignedTo?: { name?: string; email?: string } | string | null;
+  followUpDate?: string | null;
+  createdAt?: string;
+};
+
 export type DashboardActivity = {
   id: string;
   type: string;
@@ -89,6 +126,8 @@ export type DashboardActivity = {
 export type DashboardPayload = {
   counts: Record<string, number>;
   latestProducts: DashboardProduct[];
+  latestEnquiries: DashboardEnquiry[];
+  latestDrawingRequests: DashboardDrawingRequest[];
   latestLeads: DashboardLead[];
   latestDownloads: DashboardDownload[];
   latestViews?: unknown[];
@@ -98,6 +137,14 @@ export type DashboardPayload = {
     views: DashboardSeriesPoint[];
     downloads: DashboardSeriesPoint[];
   };
+  brochureProductActivity?: Array<{
+    productSlug: string;
+    productName?: string;
+    views: number;
+    downloads: number;
+    uniqueViewCustomers: number;
+    uniqueDownloadCustomers: number;
+  }>;
   verifiedLeads: { verified: number; unverified: number };
   statusDistributions?: {
     enquiries: Array<{ status: string; count: number }>;

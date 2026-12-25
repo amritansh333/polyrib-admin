@@ -1,7 +1,7 @@
 import { Download, Eye, ShieldCheck } from 'lucide-react';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { DashboardSeriesPoint } from '../types/dashboard';
+import type { DashboardDownload, DashboardSeriesPoint } from '../types/dashboard';
 import { formatCount, formatDate } from '../utils/dashboardFormat';
 
 type Props = {
@@ -19,6 +19,15 @@ type Props = {
     enquiries: Array<{ status: string; count: number }>;
     drawingRequests: Array<{ status: string; count: number }>;
   };
+  latestDownloads?: DashboardDownload[];
+  brochureProductActivity?: Array<{
+    productSlug: string;
+    productName?: string;
+    views: number;
+    downloads: number;
+    uniqueViewCustomers: number;
+    uniqueDownloadCustomers: number;
+  }>;
 };
 
 function MiniLine({
@@ -63,6 +72,8 @@ function MiniLine({
           className={selectedDate === points[index].date ? 'dashboard-chart-point--selected' : ''}
           role="button"
           tabIndex={0}
+          onMouseEnter={() => onSelect(points[index].date)}
+          onTouchStart={() => onSelect(points[index].date)}
           onClick={() => onSelect(points[index].date)}
           onKeyDown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') onSelect(points[index].date);
@@ -103,6 +114,8 @@ function MiniBars({
           key={point.date}
           className={selectedDate === point.date ? 'dashboard-download-bar--selected' : ''}
           title={`${formatDate(point.date)}: ${point.count} downloads`}
+          onMouseEnter={() => onSelect(point.date)}
+          onTouchStart={() => onSelect(point.date)}
           onClick={() => onSelect(point.date)}
           aria-label={`${formatDate(point.date)}, ${point.count} downloads`}
         >
@@ -311,6 +324,94 @@ export default function DashboardAnalytics(props: Props) {
           rows={props.statusDistributions?.drawingRequests || []}
         />
       </section>
+      {props.brochureProductActivity?.length ? (
+        <section
+          className="dashboard-panel dashboard-brochure-panel"
+          aria-label="Brochure activity by brochure"
+        >
+          <header className="dashboard-panel-header">
+            <div>
+              <small>Brochure intelligence</small>
+              <h2>Activity by brochure</h2>
+            </div>
+          </header>
+          <div className="dashboard-table-wrap">
+            <table className="dashboard-table">
+              <thead>
+                <tr>
+                  <th>Brochure / product</th>
+                  <th>Views</th>
+                  <th>Downloads</th>
+                  <th>Unique viewing leads</th>
+                  <th>Unique downloading leads</th>
+                </tr>
+              </thead>
+              <tbody>
+                {props.brochureProductActivity.slice(0, 8).map((row) => (
+                  <tr key={row.productSlug}>
+                    <td>
+                      <strong>{row.productName || row.productSlug}</strong>
+                      <small>{row.productSlug}</small>
+                    </td>
+                    <td>{formatCount(row.views)}</td>
+                    <td>{formatCount(row.downloads)}</td>
+                    <td>{formatCount(row.uniqueViewCustomers)}</td>
+                    <td>{formatCount(row.uniqueDownloadCustomers)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
+      {props.latestDownloads?.length ? (
+        <section
+          className="dashboard-panel dashboard-download-panel"
+          aria-label="Recent brochure download activity"
+        >
+          <header className="dashboard-panel-header">
+            <div>
+              <small>Completed downloads</small>
+              <h2>Download activity</h2>
+            </div>
+          </header>
+          <div className="dashboard-table-wrap">
+            <table className="dashboard-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Company</th>
+                  <th>Brochure</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {props.latestDownloads.slice(0, 6).map((row) => (
+                  <tr key={row.eventId || `${row.leadId}-${row.downloadedAt}`}>
+                    <td>
+                      <strong>
+                        {row.customerName ||
+                          [row.firstName, row.lastName].filter(Boolean).join(' ') ||
+                          'Unknown customer'}
+                      </strong>
+                      {row.email && <small>{row.email}</small>}
+                    </td>
+                    <td>{row.companyName || '—'}</td>
+                    <td>{row.productName || row.brochureName || row.productSlug || '—'}</td>
+                    <td>
+                      <span className="dashboard-badge dashboard-badge--success">
+                        {row.status || 'completed'}
+                      </span>
+                    </td>
+                    <td>{formatDate(row.downloadedAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

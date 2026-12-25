@@ -46,7 +46,7 @@ export default function RecentActivityFeed({
   loading: boolean;
 }) {
   const navigate = useNavigate();
-  const timelineItems = items.slice(0, 8);
+  const timelineItems = items.slice(0, 6);
 
   return (
     <section className="dashboard-panel dashboard-activity-panel">

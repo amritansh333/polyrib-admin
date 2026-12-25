@@ -9,6 +9,7 @@ import {
   FolderTree,
   Layers3,
   Package,
+  Eye,
   ShieldCheck,
   Tags,
   Users,
@@ -46,7 +47,14 @@ function AnimatedCounter({ value, loading }: { value: number; loading: boolean }
     return () => window.cancelAnimationFrame(frame);
   }, [value, loading]);
 
-  return <strong>{loading ? '—' : formatCount(display)}</strong>;
+  if (loading) {
+    return (
+      <span className="dashboard-kpi-skeleton" aria-label="Loading metric">
+        <i />
+      </span>
+    );
+  }
+  return <strong>{formatCount(display)}</strong>;
 }
 
 export default function DashboardKpiGrid({ counts, loading }: Props) {
@@ -143,9 +151,17 @@ export default function DashboardKpiGrid({ counts, loading }: Props) {
       key: 'blog',
       label: 'Blog & Gallery',
       value: (counts.blog || 0) + (counts.content || 0),
-      detail: 'Published content records',
+      detail: `${counts['blogs-published'] || 0} published blogs`,
       icon: Box,
       to: '/blog',
+    },
+    {
+      key: 'product-views',
+      label: 'Product Views',
+      value: counts['product-views'] || 0,
+      detail: 'Recorded brochure and product views',
+      icon: Eye,
+      to: '/brochures',
     },
     {
       key: 'users',
@@ -172,7 +188,7 @@ export default function DashboardKpiGrid({ counts, loading }: Props) {
         return (
           <button
             type="button"
-            className={`dashboard-kpi-card ${['leads', 'enquiries', 'drawing-requests'].includes(card.key) ? 'dashboard-kpi-card--primary' : ''}`}
+            className={`dashboard-kpi-card ${card.key === 'leads' ? 'dashboard-kpi-card--primary dashboard-kpi-card--leads' : ''}${card.key === 'enquiries' ? 'dashboard-kpi-card--primary dashboard-kpi-card--enquiries' : ''}${card.key === 'drawing-requests' ? 'dashboard-kpi-card--primary dashboard-kpi-card--drawings' : ''}`}
             key={card.key}
             onClick={() => navigate(card.to)}
             disabled={loading}
@@ -184,6 +200,11 @@ export default function DashboardKpiGrid({ counts, loading }: Props) {
               <span className="dashboard-kpi-label">{card.label}</span>
               <AnimatedCounter value={card.value} loading={Boolean(loading)} />
               <small>{card.detail}</small>
+              {!loading && (
+                <span className="dashboard-kpi-progress" aria-hidden="true">
+                  <i />
+                </span>
+              )}
             </span>
           </button>
         );

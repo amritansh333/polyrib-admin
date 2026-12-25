@@ -3,7 +3,6 @@ import { Download, PackagePlus, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import PageContainer from '../components/PageContainer';
-import { useRepository } from '../repositories/RepositoryProvider';
 import { useToast } from '../providers/ToastProvider';
 import { downloadCsv } from '../utils/csv';
 import useDashboardData from '../hooks/useDashboardData';
@@ -11,15 +10,13 @@ import DashboardFilters from '../features/dashboard/components/DashboardFilters'
 import DashboardKpiGrid from '../features/dashboard/components/DashboardKpiGrid';
 import DashboardAnalytics from '../features/dashboard/components/DashboardAnalytics';
 import RecentActivityFeed from '../features/dashboard/components/RecentActivityFeed';
-import RecentLeadsTable from '../features/dashboard/components/RecentLeadsTable';
-import RecentDownloadsTable from '../features/dashboard/components/RecentDownloadsTable';
-import LatestProducts from '../features/dashboard/components/LatestProducts';
+import RecentEnquiriesTable from '../features/dashboard/components/RecentEnquiriesTable';
+import RecentDrawingRequestsTable from '../features/dashboard/components/RecentDrawingRequestsTable';
 import '../features/dashboard/styles/dashboard.css';
 
 export default function HomePage() {
   const navigate = useNavigate();
   const toast = useToast();
-  const repository = useRepository();
   const [query, setQuery] = React.useState('');
   const [division, setDivision] = React.useState('all');
   const [period, setPeriod] = React.useState<'today' | '7d' | '30d' | 'all'>('30d');
@@ -64,13 +61,26 @@ export default function HomePage() {
         status: download.status || 'completed',
         createdAt: download.downloadedAt || '',
       })),
-      ...dashboard.latestProducts.map((product) => ({
-        section: 'Product',
-        name: product.name || '',
-        interest: product.slug || '',
-        status: product.isVisible === false ? 'Hidden' : 'Visible',
-        createdAt: product.createdAt || '',
-        updatedAt: product.updatedAt || '',
+      ...dashboard.latestEnquiries.map((enquiry) => ({
+        section: 'Enquiry',
+        name: enquiry.fullName || enquiry.name || '',
+        company: enquiry.company || '',
+        email: enquiry.email || '',
+        phone: enquiry.phone || '',
+        interest: enquiry.requirement || enquiry.selectedProducts?.join(', ') || '',
+        status: enquiry.status || 'New',
+        createdAt: enquiry.createdAt || '',
+      })),
+      ...dashboard.latestDrawingRequests.map((request) => ({
+        section: 'Drawing Request',
+        name: request.fullName || request.name || '',
+        company: request.company || '',
+        email: request.email || '',
+        phone: request.phone || '',
+        interest: request.notes || '',
+        status: request.status || 'New',
+        createdAt: request.createdAt || '',
+        followUpDate: request.followUpDate || '',
       })),
     ];
     downloadCsv('khanna-polyrib-dashboard-snapshot.csv', rows);
@@ -80,13 +90,8 @@ export default function HomePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Executive dashboard"
-        title="Operations overview"
-        description="Catalog, commercial activity, brochure intelligence and system operations."
-        breadcrumbs={[
-          { to: '/dashboard', label: 'Admin' },
-          { to: '/dashboard', label: 'Dashboard' },
-        ]}
+        title="Polyrib Dashboard"
+        className="dashboard-page-header"
         action={
           <>
             <button
@@ -114,16 +119,6 @@ export default function HomePage() {
               <PackagePlus />
               New product
             </button>
-          </>
-        }
-        meta={
-          <>
-            <span className="dashboard-meta">
-              <i /> API repository
-            </span>
-            <span className="dashboard-meta dashboard-meta--neutral">
-              Source: {repository.source === 'api' ? 'MongoDB API' : 'Local repository'}
-            </span>
           </>
         }
       />
@@ -161,19 +156,16 @@ export default function HomePage() {
           analytics={dashboard.brochureAnalytics}
           periodLabel={periodLabel}
           statusDistributions={dashboard.statusDistributions}
+          latestDownloads={dashboard.latestDownloads}
+          brochureProductActivity={dashboard.brochureProductActivity}
         />
 
-        <div className="dashboard-main-grid">
-          <RecentActivityFeed items={dashboard.recentActivity} loading={dashboard.loading} />
-          <div className="dashboard-main-stack">
-            <RecentLeadsTable rows={dashboard.latestLeads} loading={dashboard.loading} />
-          </div>
-        </div>
-
-        <div className="dashboard-secondary-grid">
-          <RecentDownloadsTable rows={dashboard.latestDownloads} loading={dashboard.loading} />
-          <LatestProducts rows={dashboard.latestProducts} loading={dashboard.loading} />
-        </div>
+        <RecentActivityFeed items={dashboard.recentActivity} loading={dashboard.loading} />
+        <RecentEnquiriesTable rows={dashboard.latestEnquiries} loading={dashboard.loading} />
+        <RecentDrawingRequestsTable
+          rows={dashboard.latestDrawingRequests}
+          loading={dashboard.loading}
+        />
       </PageContainer>
     </>
   );
